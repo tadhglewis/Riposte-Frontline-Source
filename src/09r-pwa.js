@@ -28,8 +28,10 @@ function pwaStandalone() {
 }
 const pwaInstalled = () => Date.now() - pwaGet('dc_pwa_in') < PWA_INSTALLED; // installé sur cet appareil (ou lancé depuis l'icône) depuis moins de 90 jours
 const pwaBrowserOk = () => Date.now() - pwaGet('dc_pwa_ok') < PWA_BROWSER; // dérogation en cours : jeu dans le navigateur accepté
+/* Affiché dans la page d'un autre site (Devs Listened) : le geste installerait ce site-là, pas le jeu. On n'en parle donc pas. */
+const PWA_EMBEDDED = window.self !== window.top;
 /* Faut-il rappeler l'installation (carte du menu) ? Écran tactile, hors application installée */
-const pwaCan = () => COARSE && !deckLooksLike() && !PWA.standalone && !pwaInstalled();
+const pwaCan = () => !PWA_EMBEDDED && COARSE && !deckLooksLike() && !PWA.standalone && !pwaInstalled();
 const pwaMode = () => (PWA.done ? 'done' : PWA.prompt ? 'prompt' : PWA.ios ? 'ios' : PWA.gate && pwaInstalled() ? 'installed' : PWA.wait ? 'wait' : 'manual');
 
 /* Carte du menu principal : rappel discret, toujours là tant que le jeu n'est pas installé */
@@ -67,7 +69,7 @@ function pwaRender() {
 /* Bloque le démarrage du jeu derrière la fenêtre d'installation (appelée par 99-start.js : start lance le jeu quand le joueur déroge) */
 function pwaGate(start) {
   const q = new URLSearchParams(location.search);
-  if (!COARSE || deckLooksLike() || PWA.standalone || pwaBrowserOk() || q.has('verif') || q.has('mdp') || q.has('navigateur') || q.has('diag') || q.has('essai') || q.has('outil')) return false;
+  if (PWA_EMBEDDED || !COARSE || deckLooksLike() || PWA.standalone || pwaBrowserOk() || q.has('verif') || q.has('mdp') || q.has('navigateur') || q.has('diag') || q.has('essai') || q.has('outil')) return false;
   const salon = q.get('salon'); if (salon) { try { localStorage.setItem('dc_salon', JSON.stringify({ c: String(salon).slice(0, 8), t: Date.now() })); } catch (e) { /* ignoré */ } }
   PWA.gate = true; PWA.start = start; PWA.wait = PWA.ios ? 0 : setTimeout(() => { PWA.wait = 0; pwaRender(); }, 3500);
   document.body.classList.add('gated'); pwaRender(); $('pwaOffer').classList.remove('hidden'); gpuLog('install gate shown');
