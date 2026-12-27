@@ -28,9 +28,11 @@ const ACCT_KEY = 'dc_acct';
 function acctHint() { try { const h = JSON.parse(localStorage.getItem(ACCT_KEY) || 'null'); return h && typeof h.u === 'string' && typeof h.n === 'string' ? h : null; } catch (e) { return null; } }
 function acctHintSet(h) { try { if (h) localStorage.setItem(ACCT_KEY, JSON.stringify(h)); else localStorage.removeItem(ACCT_KEY); } catch (e) { /* ignoré */ } }
 
+/* Pas de serveur des comptes derrière cette copie (README « What is inside ») : l'API n'est pas appelée, comme pour une page ouverte depuis le disque */
+const ACCT_NONE = true;
 /* Appel de l'API : { ok, status, data } ; jamais d'exception (réseau coupé : status 0) */
 async function acctApi(name, body, ms = 12000) {
-  if (location.protocol === 'file:') return { ok: false, status: 0, data: null };
+  if (ACCT_NONE || location.protocol === 'file:') return { ok: false, status: 0, data: null };
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch('/api/' + name, {
@@ -50,7 +52,7 @@ function acctForget() { ACCT.user = null; ACCT.level = null; ACCT.stats = null; 
 async function acctLoad() {
   let r = await acctApi('me');
   // serveur qui se réveille, réseau qui tousse : on réessaie avant de déclarer les comptes indisponibles
-  for (const wait of [1200, 3500]) { if (r.ok || (r.status > 0 && r.status < 500) || location.protocol === 'file:') break; await new Promise((x) => setTimeout(x, wait)); r = await acctApi('me'); }
+  for (const wait of [1200, 3500]) { if (r.ok || (r.status > 0 && r.status < 500) || ACCT_NONE || location.protocol === 'file:') break; await new Promise((x) => setTimeout(x, wait)); r = await acctApi('me'); }
   const h = acctHint();
   if (r.ok && r.data) {
     ACCT.state = 'ready'; acctApply(r.data);

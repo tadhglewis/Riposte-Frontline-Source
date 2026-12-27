@@ -2,14 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7zQzzVRRRNp/BURGPomVeDmzAeRFHxSa8FRyG/b1m44=' 'sha256-rbTaSdDD+Sd+K8IZ66VS79bdI78bN8AwXXyN0/lD5fY=' https://cdn.jsdelivr.net/npm/peerjs@1.5.5/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.peerjs.com wss://*.peerjs.com stun: turn:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Zlki7NUODmoGrGapqlRsUbZwonzJApc+nuE6VE8szig=' https://cdn.jsdelivr.net/npm/peerjs@1.5.5/; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.peerjs.com wss://*.peerjs.com stun: turn:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Riposte">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="cod-relay" content="">
-<meta name="cod-build" content="fde7a82381c9">
+<meta name="cod-build" content="e984b643dda7">
 <meta name="menu-music" content="menu-theme.mp3?v=1b342264">
 <title>Riposte: Frontline, FPS gratuit dans le navigateur</title>
 <!-- Aperçu d'un lien partagé (Discord, WhatsApp, réseaux) et adresse de référence : adresse et image posées par build.py (SITE, assets/apercu.jpg).
@@ -7992,11 +7992,11 @@ g.fillStyle=p.mmFill;g.strokeStyle=p.mmLine;g.lineWidth=2;g.beginPath();g.arc(p.
 function domLetter(p,c){const B=DOM_MM.box,K=DOM_MM.k,cv=p.mmCv||(p.mmCv=document.createElement('canvas'));cv.width=cv.height=B*K;const x=cv.getContext('2d');x.setTransform(K,0,0,K,0,0);x.font='700 15px "Barlow Condensed", sans-serif';x.textAlign='center';x.textBaseline='middle';x.strokeStyle='rgba(0,0,0,0.7)';x.lineWidth=3;x.strokeText(p.name,B/2,B/2+1);x.fillStyle=`rgb(${c})`;x.fillText(p.name,B/2,B/2+1);}
 const ACCT={state:'init',user:null,level:null,stats:null,recent:[],view:'login',err:'',note:'',busy:false,match:null,salon:'',ready:null,draft:{},code:'',codeNote:'',codeThen:null,};const ACCT_KEY='dc_acct';function acctHint(){try{const h=JSON.parse(localStorage.getItem(ACCT_KEY)||'null');return h&&typeof h.u==='string'&&typeof h.n==='string'?h:null;}catch(e){return null;}}
 function acctHintSet(h){try{if(h)localStorage.setItem(ACCT_KEY,JSON.stringify(h));else localStorage.removeItem(ACCT_KEY);}catch(e){}}
-async function acctApi(name,body,ms=12000){if(location.protocol==='file:')return{ok:false,status:0,data:null};const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch('/api/'+name,{method:body===undefined?'GET':'POST',credentials:'same-origin',signal:ctl.signal,headers:body===undefined?{'X-Lang':LANG}:{'Content-Type':'application/json','X-Lang':LANG},body:body===undefined?undefined:JSON.stringify(body),});let data=null;try{data=await r.json();}catch(e){}
+const ACCT_NONE=true;async function acctApi(name,body,ms=12000){if(ACCT_NONE||location.protocol==='file:')return{ok:false,status:0,data:null};const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch('/api/'+name,{method:body===undefined?'GET':'POST',credentials:'same-origin',signal:ctl.signal,headers:body===undefined?{'X-Lang':LANG}:{'Content-Type':'application/json','X-Lang':LANG},body:body===undefined?undefined:JSON.stringify(body),});let data=null;try{data=await r.json();}catch(e){}
 return{ok:r.ok,status:r.status,data};}catch(e){return{ok:false,status:0,data:null};}finally{clearTimeout(to);}}
 function acctApply(d){ACCT.user=d.user||null;ACCT.level=d.level||null;ACCT.stats=d.stats||null;ACCT.recent=d.recent||[];if(ACCT.user)acctHintSet({u:ACCT.user.username,n:ACCT.user.displayName,l:ACCT.level?ACCT.level.level:1,a:ACCT.user.avatar||0,on:true});if(ACCT.user&&ARS.synced!==ACCT.user.username){ARS.synced=ACCT.user.username;arsSync();}}
 function acctForget(){ACCT.user=null;ACCT.level=null;ACCT.stats=null;ACCT.recent=[];ACCT.view='login';}
-async function acctLoad(){let r=await acctApi('me');for(const wait of[1200,3500]){if(r.ok||(r.status>0&&r.status<500)||location.protocol==='file:')break;await new Promise((x)=>setTimeout(x,wait));r=await acctApi('me');}
+async function acctLoad(){let r=await acctApi('me');for(const wait of[1200,3500]){if(r.ok||(r.status>0&&r.status<500)||ACCT_NONE||location.protocol==='file:')break;await new Promise((x)=>setTimeout(x,wait));r=await acctApi('me');}
 const h=acctHint();if(r.ok&&r.data){ACCT.state='ready';acctApply(r.data);if(!ACCT.user&&h){if(h.on){acctHintSet({...h,on:false});if(!ACCT.note)ACCT.note=_t('Votre session a expiré. Reconnectez-vous.');}
 if(!ACCT.draft.u)ACCT.draft={...ACCT.draft,u:h.u};}}else if(ACCT.state!=='ready'){ACCT.state='off';ACCT.user=null;}
 acctChanged();return r.ok;}
@@ -8967,10 +8967,5 @@ function pfrShow(){let txt=PFR.on&&PFR.n>=30?pfrReport():PFR.last;if(!txt){try{t
 repShow(_t('Rapport de performances'),_t('Il suit chaque image de la dernière partie jouée avec les performances affichées. Copiez-le pour faire analyser les chutes d\u0027images.'),txt||_t('Aucune partie enregistrée. Cochez {0} dans Options, Vidéo, puis jouez une partie.','"'+_t('Afficher les performances')+'"'));}
 if(!window.WebGLRenderingContext)$('loadMsg').textContent=_t('WebGL est indisponible sur ce navigateur.');else if(!pwaGate(boot))boot();
 </script>
-<!-- Vercel Web Analytics (sans dépendance : le script est servi par Vercel, il échoue sans bruit hors ligne ou en fichier local) -->
-<script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

@@ -247,7 +247,7 @@ print("identifiant de version :",build_id)
 # injectée) ne s'exécute pas, et les données ne partent que vers le site et le serveur de jeu. frame-ancestors et X-Frame-Options ne
 # valent qu'en en-tête : vercel.json. Les attributs style="" des gabarits demandent 'unsafe-inline' pour les styles (sans risque d'exécution).
 inline=re.findall(r"<script>(.*?)</script>",html,re.S)
-if len(inline)<2: raise SystemExit("CSP : scripts en ligne attendus (code du jeu, Vercel Analytics)")
+if len(inline)<1: raise SystemExit("CSP : script en ligne attendu (code du jeu)")
 sha=" ".join("'sha256-"+base64.b64encode(hashlib.sha256(x.encode("utf-8")).digest()).decode("ascii")+"'" for x in inline)
 if relay:
     host=re.match(r"wss?://([^/]+)",relay).group(1); net="https://"+host+" wss://"+host
@@ -261,6 +261,7 @@ html=html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta http-e
 print("CSP :",len(inline),"scripts en ligne,",("relais "+host) if relay else "PeerJS")
 os.makedirs("dist", exist_ok=True)
 open("dist/riposte-frontline.html","w",encoding="utf-8").write(html)
+open("dist/index.html","w",encoding="utf-8").write(html) # la même page à la racine du site (hébergeur sans réécriture d'adresse)
 with open("dist/version.json","w",encoding="utf-8") as f: f.write(json.dumps({"build":build_id,"version":log[0]["version"]})+"\n")
 # Serveur de jeu (serveur/, voir serveur/README.md) : son code est publié avec le jeu dans dist/serveur/ (le serveur s'y met à
 # jour seul, riposte-maj), et serveur/installer.sh, le script à coller à la création du serveur, est refait ici : il embarque
