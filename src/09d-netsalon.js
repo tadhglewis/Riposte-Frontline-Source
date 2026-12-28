@@ -50,6 +50,7 @@ function netSalonIn(room) {
   on('back', (p) => { if (NET.role === 'client' && p.id === NET.hostId) netMigDone(); });
   on('leave', (p) => netHostDrop(p.id, true));
   on('host', () => { if (room.isHost) { if (NET.role === 'client') netTakeOver(); } else if (NET.role === 'host') netDemote(); });
+  on('change', (p) => { if (p.isMe) netSiteNamed(); }); // le site a envoyé mon nom
   on('offline', netSalonDown);
   on('online', netSalonBack);
   on('end', (why) => { NETD.why = why; SALON.r = null; netdLog('salon fermé (' + why + ')'); netLost(netWhy(why)); });

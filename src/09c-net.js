@@ -18,7 +18,7 @@ const NET_WSPECIAL = { nade: _t('Grenade'), tknife: _t('Couteau de lancer'), air
 const NET = {
   role: 'off', up: false, me: '', code: '', joined: false, t0: 0, hostSeen: 0, hbT: 0, lastSend: 0, // up : relié au salon (faux pendant une coupure)
   players: new Map(), phase: 'lobby', cfg: { bots: 1, diff: 2, limit: 30, time: 10, map: 'sable', mode: 'tdm' },
-  on: false, team: 0, remotes: new Map(), seen: new Map(), seenT: new Map(), ak: new Map(), sent: [], held: [], hitQ: 0, rid: 0, lastPub: 0, shots: 0, nick: '', status: '',
+  on: false, team: 0, remotes: new Map(), seen: new Map(), seenT: new Map(), ak: new Map(), sent: [], held: [], hitQ: 0, rid: 0, lastPub: 0, shots: 0, nick: '', own: false, status: '',
   startT: 0, ldKey: '', ldT: 0, lobbyTimer: 0, // lancement : début de l'attente (hôte), dernière progression envoyée
   pubs: new Map(), bases: new Map(), keyN: 0, // états publiés et reçus : derniers champs envoyés et reçus de chaque participant (netPack)
   quickList: null, grp: '', guest: false, autoT: 0, autoS: false, // « Jouer en ligne » : les parties à essayer ensuite, le groupe d'amis avec qui j'y vais, arrivé par une invitation ; salon public : heure du départ automatique
@@ -84,13 +84,27 @@ function netLevelSync() {
   if (NET.role === 'client' && NET.up && NET.lvSent !== lv) { NET.lvSent = lv; netSend({ t: 'lv', lv }); }
   else if (NET.role === 'host') { const me = NET.players.get(NET.me); if (me && me.lv !== lv) { me.lv = lv; netLobbyChanged(); } }
 }
+/* Pseudo provisoire, donné à qui n'en a pas : jamais retenu comme un choix du joueur */
+const NET_ANON = /^(Soldat|Soldier)(-\d{3})?$/;
+/* Le nom donné par Devs Listened, '' s'il n'y en a pas ou s'il est refusé par le filtre. Le site peut l'envoyer après le chargement du jeu. */
+function netSiteNick() { const n = netCan() ? netClean(DevsListened.name) : ''; return NET_ANON.test(n) ? '' : n; }
+/* Mon pseudo : celui du compte, celui tapé dans le jeu (NET.own), le nom du site, ou un pseudo provisoire */
 function netNick() {
-  const el = $('netName');
-  let n = ACCT.user ? ACCT.user.displayName : ((el && el.value) || '').trim(); // connecté : le nom d'affichage du compte
+  const el = $('netName'), typed = ((el && el.value) || '').trim();
+  let n = ACCT.user ? ACCT.user.displayName : NET.own ? typed : netSiteNick() || typed; // connecté : le nom d'affichage du compte
   n = n ? netClean(n) : _t('Soldat') + '-' + (100 + Math.floor(Math.random() * 900));
   NET.nick = n; if (el) el.value = n;
-  try { localStorage.setItem('cod_nick', n); } catch (e) { /* stockage indisponible */ }
   return n;
+}
+/* Mon pseudo a changé dans un salon : l'hôte met sa propre ligne à jour, l'invité le dit à l'hôte */
+function netNickTell() {
+  if (NET.role === 'client') netSend({ t: 'nick', n: NET.nick });
+  else if (NET.role === 'host') { const me = NET.players.get(NET.me); if (me) { me.n = NET.nick; netLobbyChanged(); } }
+}
+/* Le site m'a donné un nom, ou un autre, pendant que je suis dans un salon */
+function netSiteNamed() {
+  const n = netSiteNick();
+  if (n && n !== NET.nick && !NET.own && !ACCT.user) { netNick(); netNickTell(); }
 }
 function netTeamCounts() { const c = [0, 0]; for (const p of NET.players.values()) c[p.t]++; return c; }
 
@@ -1214,7 +1228,8 @@ function netRender(o = {}) {
 }
 function netInit() {
   let nick = ''; try { nick = localStorage.getItem('cod_nick') || ''; } catch (e) { /* stockage indisponible */ }
-  if ((!nick || /^(Soldat|Soldier)-\d{3}$/.test(nick)) && netCan()) nick = DevsListened.name || nick; // pas de pseudo choisi dans le jeu : le nom donné sur Devs Listened
+  NET.own = !!nick && !NET_ANON.test(nick);
+  if (!NET.own) nick = netSiteNick(); // pas de pseudo choisi dans le jeu : le nom donné sur Devs Listened
   NET.nick = nick ? netClean(nick) : '';
   $('netName').value = NET.nick;
   lmMount($('scr-multi'), { pages: NET_PAGES, home: 'home', col: $('netList'), stage: $('netStage'), panel: $('netPanel'), preview: $('netPrev'), preview2: $('netPrev2'), title: $('scr-multi').querySelector('h2'), sub: $('scr-multi').querySelector('.shead p'), screen: 'multi', bin: $('netBin') });
@@ -1224,9 +1239,11 @@ function netInit() {
   addEventListener('keydown', (e) => { if (e.code === 'Escape' && !$('netLeave').classList.contains('hidden')) { e.preventDefault(); e.stopImmediatePropagation(); netLeaveClose(false); } }, true);
   $('netCodeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') netJoinCode($('netCodeIn').value); });
   $('netName').addEventListener('change', () => {
-    netNick();
-    if (NET.role === 'client') netSend({ t: 'nick', n: NET.nick });
-    else if (NET.role === 'host') { const me = NET.players.get(NET.me); if (me) { me.n = NET.nick; netLobbyChanged(); } }
+    const v = $('netName').value.trim();
+    NET.own = !!v && !NET_ANON.test(netClean(v)); if (!NET.own) $('netName').value = '';
+    const n = netNick();
+    try { if (NET.own) localStorage.setItem('cod_nick', n); else localStorage.removeItem('cod_nick'); } catch (e) { /* stockage indisponible */ }
+    netNickTell();
   });
   $('netStart').addEventListener('click', () => { if (NET.role === 'host') netLaunch(); else netJoinRunning(); });
   MAPL.subs.add(() => netLoadReport()); // progression du chargement de la carte du salon
