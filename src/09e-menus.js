@@ -66,6 +66,7 @@ function uiRefresh(name, fresh) {
   amisInviteCard(); // invitation reçue : l'encart suit l'écran (caché sur l'écran Amis)
 }
 function menuMainRefresh() {
+  acctChip(); // le nom donné par Devs Listened a pu arriver, et le niveau monter
   deckCard(); // Steam Deck (09ra-deck.js)
   // Jouer : où l'on en est (salon ouvert), sinon les façons de jouer
   $('mmPlay').textContent = NET.role !== 'off' ? _t('Salon {0}', NET.code) : _t('Seul, entre amis ou en ligne');
@@ -230,22 +231,21 @@ function toggleFullscreen() {
   const r = document.documentElement;
   if (!document.fullscreenElement && r.requestFullscreen) r.requestFullscreen().catch(() => {}); else if (document.exitFullscreen) document.exitFullscreen();
 }
-/* Changement de langue : la page se recharge (les textes se choisissent au chargement, voir src/00-i18n.js) ; hors partie seulement */
+/* Changement de langue : la page se recharge (les textes se choisissent au chargement, voir src/00-i18n.js) ; hors partie seulement. Dans un
+   salon aussi : la page rechargée y revient (netFriends, 09d-netsalon.js). */
 function langApply() {
-  if (netInLobby() && !confirm(_t('Changer de langue recharge le jeu. Vous quittez le salon. Continuer ?'))) { Settings.lang = LANG_PREF; saveSettings(); syncOptions(true); return; }
   location.reload();
 }
 /* Mode graphique économique : lu au chargement, la page se recharge (comme la langue) ; hors partie seulement */
 function gfxApply() {
-  if (netInLobby() && !confirm(_t('Changer de mode graphique recharge le jeu. Vous quittez le salon. Continuer ?'))) { Settings.gfxSafe = GFX_SAFE; saveSettings(); syncOptions(true); return; }
   Settings.gfxSafeAuto = Settings.gfxSafe ? 'manual' : ''; saveSettings(); // choix du joueur : il reste d'un build à l'autre
   location.reload();
 }
 /* Qualité Minimale choisie ou quittée : ses ombres cuites et l'absence de pré-passe ne se changent qu'au lancement (ULTRA, 01-core.js). Depuis les menus,
-   on propose de relancer ; en partie, le reste du profil s'applique tout de suite et les ombres suivront au prochain lancement. */
+   on le dit (pas de confirm() : Devs Listened affiche le jeu dans un cadre qui le refuse sans rien montrer) ; en partie, le reste du profil s'applique tout de suite et les ombres suivront au prochain lancement. */
 function qualityBootCheck() {
   if (ultraAtBoot(gfxSet('quality')) === ULTRA || MATCH.state !== 'menu' || netInLobby()) return;
-  if (confirm(_t('Les ombres changent au prochain lancement du jeu. Relancer maintenant ?'))) location.reload();
+  amisToast(_t('Les ombres changeront au prochain lancement du jeu.'));
 }
 /* Verrou d'une rangée d'image (septième élément d'une rangée select ou check) : sous l'économie d'énergie, la valeur imposée (gfxSet), sinon null */
 const ecoLock = (k) => () => (Settings.eco ? gfxSet(k) : null);

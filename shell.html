@@ -1827,6 +1827,10 @@ body.touch #game { touch-action: none; }
 :root { --u: clamp(3.3px, var(--vh, 1vh), 5.6px); --sr: max(16px, env(safe-area-inset-right)); --sl: max(16px, env(safe-area-inset-left)); --sb: max(12px, env(safe-area-inset-bottom)); --st: max(8px, env(safe-area-inset-top)); }
 #touch { position: fixed; inset: 0; z-index: 12; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
 #touch.hidden { display: none; }
+/* contrôles tactiles coupés : le bouton Pause seul, le reste de l'écran laisse passer la souris et les touchers (touchOffTick) */
+#touch.only-pause { pointer-events: none; }
+#touch.only-pause > :not(.tc-pause) { display: none; }
+#touch.only-pause > .tc-pause { display: grid; pointer-events: auto; }
 /* Boutons : tailles et places en « u » (1 % de la hauteur de l'écran), pour que l'ensemble suive la taille du téléphone sans que rien ne se recouvre.
    --s : diamètre ; --x, --y : distance du bord droit et du bas (ou, pour les boutons marqués .l, du bord gauche) */
 .tcb { position: absolute; --s: 10; --x: 0; --y: 0; width: calc(var(--s) * var(--u)); height: calc(var(--s) * var(--u)); right: calc(var(--sr) + var(--x) * var(--u)); bottom: calc(var(--sb) + var(--y) * var(--u)); display: grid; place-items: center; border-radius: 50%; color: var(--paper); background: rgba(7,8,6,.38); border: 1.5px solid rgba(242,238,227,.46); touch-action: none; transition: background .08s, border-color .08s, transform .08s; text-shadow: none; }
