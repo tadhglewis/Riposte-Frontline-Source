@@ -19,6 +19,7 @@ audio-out/
 
 # pack d'animations Mixamo (licence : pas de fichiers bruts dans le dépôt ; seules les données cuites partent avec le jeu)
 /anim-source/
+/assets/anim/
 
 # secrets locaux (vercel env pull, wrangler) : jamais dans le dépôt
 .env

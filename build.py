@@ -67,12 +67,18 @@ for f in sorted(glob.glob("assets/vendor/hdri/*.exr")):
 # (--key-art, --logo). socle, juste avant le code du jeu : window.SOCLE, avec la carte de profondeur du fond animé (depth,
 # src/09w-fond.js), l'usure des armes (grain : assets/arme/surface.webp, python3 tools/build_armes.py, lue par src/06-weapons.js), les
 # scans de tissu des tenues (tissus et teinte : assets/tenue/, python3 tools/build_tenues.py, lus par src/06e-gear.js), les animations
-# cuites (anim : assets/anim/clips.bin et clips.json, node tools/dev/anim/cuire.mjs depuis le pack Mixamo hors dépôt, lues par
-# src/06ab-anim.js) et la fanfare de montée de niveau (rankup, assets/rankup.mp3, src/05b-rankup-sound.js). Absent (réseau coupé) : le jeu
+# cuites (anim : node tools/dev/anim/cuire.mjs depuis le pack Mixamo hors dépôt, lues par src/06ab-anim.js) et la fanfare de montée de niveau (rankup, assets/rankup.mp3, src/05b-rankup-sound.js). Absent (réseau coupé) : le jeu
 # démarre sans eux, avec ses replis.
 grain="assets/arme/surface.webp"
 anim=None
-if os.path.exists("assets/anim/clips.json"):
+# Animations : Mixamo permet de les livrer dans un jeu, pas à part (NOTICE.md, 3). Elles n'existent donc dans ce dépôt que dans le jeu construit :
+# assets/anim/ (hors dépôt) si on vient de les cuire, sinon celles du socle déjà construit.
+if not os.path.exists("assets/anim/clips.json"):
+    for f in glob.glob("dist/tex/socle.*.js"):
+        anim=json.loads(open(f,encoding="utf-8").read()[len("window.SOCLE="):].rstrip(";\n"))["anim"]
+    if not anim: raise SystemExit("animations introuvables : ni assets/anim/, ni dist/tex/socle.*.js")
+    print("animations cuites : reprises du jeu déjà construit,",len(anim["clips"]),"clips")
+else:
     anim=json.load(open("assets/anim/clips.json",encoding="utf-8")); anim.pop("layout",None)
     anim["b"]=base64.b64encode(open("assets/anim/clips.bin","rb").read()).decode("ascii")
     print("animations cuites :",len(anim["clips"]),"clips,",len(anim["b"])//1024,"Ko")
@@ -168,7 +174,7 @@ for k in ("favicon-64","favicon-96","apple-touch-icon","icon-192","icon-512"):
 # Aperçu des liens partagés (balises og: de shell.html) : assets/apercu.jpg (composée par tools/dev/apercu.py), copiée comme les icônes avec
 # une empreinte (cache indéfini). SITE est l'adresse publique de référence du jeu (lien canonique, og:url, og:image) : les autres
 # adresses (sans www, préversions, anciennes adresses .vercel.app) y renvoient ou n'ont pas à être référencées.
-SITE="https://www.playriposte.com"
+SITE="https://riposte-frontline.tadhglewis.com"
 data=open("assets/apercu.jpg","rb").read(); apercu="icons/apercu."+hashlib.sha1(data).hexdigest()[:8]+".jpg"
 if not os.path.exists("dist/"+apercu): open("dist/"+apercu,"wb").write(data)
 for f in glob.glob("dist/icons/apercu.*.jpg"):
@@ -183,6 +189,9 @@ json.dump({"id":"/","name":"Riposte: Frontline","short_name":"Riposte","descript
     "icons":[{"src":icons["icon-192"],"sizes":"192x192","type":"image/png","purpose":"any"},{"src":icons["icon-512"],"sizes":"512x512","type":"image/png","purpose":"any"},
              {"src":icons["maskable-192"],"sizes":"192x192","type":"image/png","purpose":"maskable"},{"src":icons["maskable-512"],"sizes":"512x512","type":"image/png","purpose":"maskable"}]},
     open("dist/manifest.webmanifest","w",encoding="utf-8"),ensure_ascii=False,indent=1)
+# Licences : livrées avec le jeu, comme elles le demandent (écran « Crédits et licences », src/09k-legal.js)
+for f,n in (("LICENSE","LICENSE.txt"),("NOTICE.md","NOTICE.txt"),("assets/sfx/credits.json","credits-sfx.json"),("assets/tex/credits.json","credits-tex.json")):
+    shutil.copyfile(f,"dist/"+n)
 # Service worker (assets/pwa/sw.js) : à la racine de dist/ pour couvrir tout le site
 shutil.copyfile("assets/pwa/sw.js","dist/sw.js")
 # Steam Deck (README « Steam Deck ») : l'installeur et les images du raccourci Steam (python3 tools/dev/deck_art.py), à adresse fixe

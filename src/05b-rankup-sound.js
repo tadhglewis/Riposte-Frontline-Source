@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SON DE MONTÉE DE NIVEAU : fanfare de 4 s fournie par le propriétaire du dépôt (fichier « Rank_Up.mp3 », créée avec Suno), jouée à chaque niveau du joueur gagné en
+   SON DE MONTÉE DE NIVEAU : fanfare de 4 s (tools/sfx/musique.py), jouée à chaque niveau du joueur gagné en
    partie (pas aux déblocages d'accessoires). MP3 stéréo 48 kHz, 162 kb/s, sans pochette ni étiquettes (assets/rankup.mp3), livré en base64 dans le socle
    (window.SOCLE, dist/tex/socle.<condensat>.js, voir build.py). Décodé une fois, au démarrage du son (initAudio) ; sans décodage possible (navigateur sans MP3,
    socle absent), le jeu reste muet à cet endroit.
