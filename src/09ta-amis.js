@@ -187,8 +187,8 @@ function playRender() {
   const el = $('playGrid'); if (!el) return;
   const cards = [
     ['solo', _t('Solo'), _t('Vous contre des bots, sans connexion. Pour s\u0027entraîner.')],
-    ['prive', _t('Entre amis'), _t('Un salon privé contre des bots. Invitez vos amis connectés depuis le salon.')],
-    ['public', _t('Parties publiques'), _t('Les salons publics lancés par des joueurs. Vous pouvez aussi y créer votre salon.')],
+    ['prive', _t('Entre amis'), _t('Un salon privé, avec des bots pour compléter. Invitez vos amis depuis le salon.')],
+    ['public', _t('En ligne'), _t('Avec d\u0027autres joueurs, sans code. Ou rejoignez un salon avec son code.')],
   ];
   el.innerHTML = cards.map(([k, b, s]) => `<button class="play-card" type="button" data-play="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PLAY_ICON[k]}"/></svg><b>${b}</b><span>${s}</span></button>`).join('');
 }
@@ -199,7 +199,7 @@ function playPick(k) {
   if (k === 'solo') { uiGo('solo'); return; }
   if (!acctGate()) return;
   if (netInLobby()) { uiGo('multi'); UI.lobbyBack = true; return; }
-  if (k === 'prive') { srvCreate(false); uiGo('multi'); UI.lobbyBack = true; return; }
+  if (k === 'prive') { netHost(); uiGo('multi'); UI.lobbyBack = true; return; }
   uiGo('multi');
 }
 function playInit() {

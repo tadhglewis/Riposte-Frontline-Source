@@ -12,11 +12,15 @@ use the Community space in the game.
 ## What is inside
 
 The whole game: renderer (three.js), maps, scenery, weapons, soldiers and outfits, bots, physics, sound, menus, keyboard, mouse,
-gamepad and touch controls, browser to browser multiplayer. All geometry is built by code, with no imported 3D model.
+gamepad and touch controls, multiplayer. All geometry is built by code, with no imported 3D model.
 
-The server side of the official site is not included: accounts, saved progress, leaderboard, friends, community, moderation and the
-game server for online lobbies. Without it, the game runs solo and online matches go from browser to browser (PeerJS). The account
-screens say that accounts are not available.
+The server side of the official site is not included: accounts, saved progress, leaderboard, friends, community and moderation. The
+account screens say that accounts are not available.
+
+Online play goes through [Devs Listened](https://github.com/tadhglewis/devslistened/blob/main/docs/multiplayer.md), so players never
+see each other's IP address: `src/09d-netsalon.js` connects the game to it. To try it with several players on one computer, build with
+`DL_SDK=/sdk/v1/multiplayer.js python3 build.py`, then run `pnpm --filter @platform/rooms dev <this folder>/dist` in the devslistened
+repository and open the `/try` page it prints. Build again without `DL_SDK` before you commit `dist/`.
 
 ## Build and play
 

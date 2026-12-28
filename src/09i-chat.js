@@ -44,17 +44,17 @@ function chatPush(m) {
 function chatUnread() { const L = LM.scr.multi; if (L && netInLobby() && UI.screen === 'multi') lmRender(L); }
 function chatClear() { CHAT.log.length = 0; CHAT.unread = 0; chatUnread(); chatRender(); }
 
-/* Envoi : l'hôte diffuse lui-même, l'invité passe par l'hôte (il voit son message quand l'hôte le lui renvoie) ; au salon public, hors
-   partie, le message passe par le serveur de jeu (src/09cb-serveurs.js), qui le renvoie à tous */
+/* Envoi : l'hôte diffuse lui-même, l'invité passe par l'hôte (il voit son message quand l'hôte le lui renvoie). Pas de discussion
+   dans un salon public : entre inconnus, rien ne la surveille */
+const chatOff = () => !!NET.cfg.pub;
 function chatSend(text) {
   const x = chatClean(text); if (!x) return;
-  if (SRV.on && !NET.on) { srvSend({ t: 'chat', x }); return; }
-  if (NET.role === 'off' || !NET.joined) return;
+  if (NET.role === 'off' || !NET.joined || chatOff()) return;
   if (NET.role === 'host') chatHostRelay(NET.me, x); else netSend({ t: 'chat', x });
 }
 function chatHostRelay(id, text) {
   const pl = NET.players.get(id), x = chatClean(text), now = performance.now();
-  if (!pl || !x || now - (pl.chatT || 0) < CHAT.gap) return;
+  if (!pl || !x || chatOff() || now - (pl.chatT || 0) < CHAT.gap) return;
   pl.chatT = now;
   const m = { t: 'chat', id, n: pl.n, tm: pl.t, x };
   netBroadcast(m);
@@ -64,14 +64,14 @@ function chatHostRelay(id, text) {
 }
 function chatIn(m) {
   const x = chatClean(m.x), id = typeof m.id === 'string' ? m.id : '';
-  if (!x || (id && NET.muted.has(id))) return;
+  if (!x || chatOff() || (id && NET.muted.has(id))) return;
   chatPush({ id, n: netClean(m.n), t: m.tm === 1 ? 1 : 0, x });
   if (id ? id !== NET.me : netClean(m.n) !== netClean(NET.nick)) sfxUi('notify');
 }
 
 /* Saisie en partie : T ouvre, Entrée envoie, Échap annule. Les touches de jeu sont suspendues pendant la saisie. */
 function chatOpen() {
-  if (CHAT.open || !NET.on || KS.map.open) return;
+  if (CHAT.open || !NET.on || chatOff() || KS.map.open) return;
   CHAT.open = true; $('chatBox').classList.add('open');
   for (const k in KEYS) KEYS[k] = false; PL.held = false; PL.adsWant = false;
   const el = $('chatIn'); el.value = ''; el.focus({ preventScroll: true }); chatFade();
@@ -94,7 +94,7 @@ function chatInit() {
     if (e.code !== 'KeyT' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const a = document.activeElement; if (a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA')) return;
     if (MATCH.state === 'menu') {
-      if (UI.screen === 'multi' && netInLobby() && !UI.busy) { e.preventDefault(); const L = LM.scr.multi; if (!netChatOpen()) lmOpen(L, 'chat'); CHAT.unread = 0; $('netChatIn').focus({ preventScroll: true }); }
+      if (UI.screen === 'multi' && netInLobby() && !chatOff() && !UI.busy) { e.preventDefault(); const L = LM.scr.multi; if (!netChatOpen()) lmOpen(L, 'chat'); CHAT.unread = 0; $('netChatIn').focus({ preventScroll: true }); }
     } else if (NET.on && (MATCH.state === 'playing' || MATCH.state === 'killcam')) { e.preventDefault(); chatOpen(); }
   });
   setInterval(chatFade, 500);

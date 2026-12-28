@@ -68,7 +68,7 @@ function uiRefresh(name, fresh) {
 function menuMainRefresh() {
   deckCard(); // Steam Deck (09ra-deck.js)
   // Jouer : où l'on en est (salon ouvert), sinon les façons de jouer
-  $('mmPlay').textContent = SRV.on ? (SRV.st && SRV.st.ps ? srvTitle() : _t('Salon public, {0}', srvTitle())) : NET.role !== 'off' ? _t('Salon {0}', NET.code) : _t('Seul, entre amis ou en ligne');
+  $('mmPlay').textContent = NET.role !== 'off' ? _t('Salon {0}', NET.code) : _t('Seul, entre amis ou en ligne');
   newsBadge();
 }
 /* Appelé par netRender : le sous-titre du menu principal suit l'état du salon */
@@ -440,7 +440,7 @@ function syncSettings() { syncOptions(); }
 /* ---------- Solo ---------- */
 /* Paramètres d'une partie, communs au Solo et au salon (sous-menu « Paramètres de partie ») : mode et son explication, joueurs, bots et leur
    niveau, limite, durée, et en ligne la visibilité du salon. Tous les choix sont visibles ; gauche et droite passent au voisin, un clic choisit.
-   o = { map, mode, diff, bots (en ligne : 0 ou 1), limit, time, online, edit, pubOk, pub, set(clé, valeur) } ; edit faux : lecture seule (invité d'un salon). */
+   o = { map, mode, diff, bots (en ligne : 0 ou 1), limit, time, online, edit, set(clé, valeur) } ; edit faux : lecture seule (invité d'un salon). */
 function matchRows(o) {
   const MD = MODES[o.mode] || MODES.tdm, ffa = o.mode === 'ffa', diffs = DIFF.map((d, i) => [i, d.name]), set = (k) => (v) => o.set(k, v), dis = !o.edit;
   const teams = !o.online ? MD.teams : ffa ? (o.bots ? _t('Jusqu\u0027à 8 joueurs, complétés par des bots') : _t('Chacun pour soi, joueurs humains seulement'))
@@ -456,7 +456,6 @@ function matchRows(o) {
   rows.push(
     { k: 'seg', full: true, key: 'limit', label: MD.lim, items: MD.limits.map((v) => [v, String(v)]), get: () => o.limit, set: set('limit'), disabled: dis },
     { k: 'seg', full: true, key: 'time', label: _t('Durée maximale'), items: [5, 10, 15].map((v) => [v, v + ' min']), get: () => o.time, set: set('time'), disabled: dis });
-  if (o.pubOk) rows.push({ k: 'seg', full: true, key: 'pub', label: _t('Salon'), items: [[0, _t('Privé')], [1, _t('Public')]], get: () => (o.pub ? 1 : 0), set: set('pub'), disabled: dis }); // en ligne, avec le serveur de jeu : privé ou listé
   return rows;
 }
 /* Taille d'une carte : combat rapproché, moyenne à trois couloirs, grande et ouverte (README, « Règles de conception d'une carte ») */
@@ -509,7 +508,7 @@ const SOLO_PAGES = {
       { k: 'link', key: 'setup', label: _t('Paramètres de partie'), page: 'setup' },
       { k: 'link', key: 'class', label: _t('Modifier la classe'), open: () => uiGo('classes') },
     ];
-    if (netInLobby()) rows.push({ k: 'note', text: SRV.on ? _t('Vous êtes dans un salon public. Lancer une partie ici le quitte.') : _t('Vous êtes dans le salon {0}. Lancer une partie ici le quitte.', NET.code) });
+    if (netInLobby()) rows.push({ k: 'note', text: _t('Vous êtes dans le salon {0}. Lancer une partie ici le quitte.', NET.code) });
     return { title: _t('Solo'), sub: MD.sub, rows, stage: soloStage, preview: mapPreview(m, soloCfg()) };
   },
   map: () => ({ head: _t('Carte'), grid: true, rows: mapCards(Settings.map, (id) => { Settings.map = id; saveSettings(); sfxUi('click'); lmPop(LM.scr.solo); }) }),
@@ -724,7 +723,7 @@ function menuInit() {
   arsInit(); skinScreenInit(); skinRefresh();
   // pause
   $('resumeBtn').addEventListener('click', resumeGame);
-  $('quitBtn').addEventListener('click', () => toMenu());
+  $('quitBtn').addEventListener('click', () => { if (netHostGoes()) netQuit(); toMenu(); });
   for (const b of $$('[data-pm]')) b.addEventListener('click', () => pmView(b.dataset.pm));
   $('pmClassOk').addEventListener('click', commitClass);
   // fin de partie

@@ -10,16 +10,10 @@ import base64,datetime,glob,hashlib,html as _html,json,os,re,shutil,subprocess,s
 sys.path.insert(0,"tools")
 import i18n,minif
 tags="" # three.js : dist/tex/three.<condensat>.js (socle, plus bas), servi par le site comme le reste
-# Relais des salons en ligne (serveur de jeu, voir serveur/README.md) : COD_RELAY_URL, sinon le fichier relay.url.
-# Avec un relais, tout passe par lui (netViaServer, src/09d-netrelay.js) et PeerJS n'est pas chargé : aucune connexion directe
-# entre joueurs, aucun ne voit l'adresse IP d'un autre. Vide : pas de relais, salons en pair à pair seul (PeerJS, WebRTC).
-relay=os.environ.get("COD_RELAY_URL","").strip()
-if not relay and os.path.exists("relay.url"):
-    relay=next((l.strip() for l in open("relay.url",encoding="utf-8") if l.strip() and not l.lstrip().startswith("#")),"")
-if relay and not re.fullmatch(r"wss?://[^\s\"<>]+",relay):
-    raise SystemExit("adresse du relais invalide (attendu : wss://... ) : "+relay)
-if not relay: # PeerJS : connexions WebRTC entre joueurs (voir src/09c-net.js) ; empreinte vérifiée (SRI) : jsDelivr ne peut pas en changer le code
-    tags+='\n<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"></script>'
+# Salons en ligne : la bibliothèque de Devs Listened (src/09d-netsalon.js), chargée depuis le site, qui la tient à jour sans changer ce que le jeu
+# en utilise. Pour jouer à plusieurs sur son ordinateur (docs/multiplayer.md de devslistened) : DL_SDK=/sdk/v1/multiplayer.js python3 build.py
+sdk=os.environ.get("DL_SDK","").strip() or "https://devslistened.tadhglewis.com/sdk/v1/multiplayer.js"
+tags+='\n<script src="'+_html.escape(sdk,quote=True)+'"></script>'
 js="\n".join(open(f,encoding="utf-8").read() for f in sorted(glob.glob("src/*.js")))
 # Filtre des mots (noms, discussion) : le même fichier sert au serveur des comptes (module) ; joint au jeu sans ses « export »
 js=re.sub(r"^export ","",open("api/_lib/filtre.js",encoding="utf-8").read(),flags=re.M)+"\n"+js
@@ -229,8 +223,6 @@ for bloc in re.findall(r'<script type="application/ld\+json">(.*?)</script>',htm
 open("dist/robots.txt","w",encoding="utf-8").write("User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: "+SITE+"/sitemap.xml\n")
 open("dist/sitemap.xml","w",encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     '  <url><loc>'+SITE+'/</loc><lastmod>'+log[0]["date"]+'</lastmod></url>\n</urlset>\n')
-html=html.replace('<meta name="cod-relay" content="">','<meta name="cod-relay" content="'+_html.escape(relay,quote=True)+'">')
-print("salons en ligne :",("tout par le serveur de jeu, "+relay) if relay else "pair à pair (PeerJS), sans relais")
 # Musique des menus : dist/menu-theme.mp3 est livré à côté du HTML (pas embarqué) ; l'adresse porte un condensat pour le cache. Absent : pas de musique.
 music=""
 if os.path.exists("dist/menu-theme.mp3"):
@@ -249,16 +241,15 @@ print("identifiant de version :",build_id)
 inline=re.findall(r"<script>(.*?)</script>",html,re.S)
 if len(inline)<1: raise SystemExit("CSP : script en ligne attendu (code du jeu)")
 sha=" ".join("'sha256-"+base64.b64encode(hashlib.sha256(x.encode("utf-8")).digest()).decode("ascii")+"'" for x in inline)
-if relay:
-    host=re.match(r"wss?://([^/]+)",relay).group(1); net="https://"+host+" wss://"+host
-    peer=""
-else: net="https://*.peerjs.com wss://*.peerjs.com stun: turn:"; peer=" https://cdn.jsdelivr.net/npm/peerjs@1.5.5/"
-csp=("default-src 'self'; script-src 'self' "+sha+peer+"; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+# salons : la bibliothèque vient du site, et parle au serveur des salons (Fly.io) ; en local, tout est à une adresse http de cet ordinateur
+net="https://*.tadhglewis.com wss://*.tadhglewis.com https://*.fly.dev wss://*.fly.dev" if sdk.startswith("https:") else "http: ws:"
+lib=" "+sdk if sdk.startswith("https:") else ""
+csp=("default-src 'self'; script-src 'self' "+sha+lib+"; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
      "font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' "+net+"; "
      "manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'")
 if html.count('<meta charset="utf-8">')!=1: raise SystemExit("shell.html : <meta charset=\"utf-8\"> attendu une fois")
 html=html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="'+csp+'">')
-print("CSP :",len(inline),"scripts en ligne,",("relais "+host) if relay else "PeerJS")
+print("CSP :",len(inline),"scripts en ligne, salons :",sdk)
 os.makedirs("dist", exist_ok=True)
 open("dist/riposte-frontline.html","w",encoding="utf-8").write(html)
 open("dist/index.html","w",encoding="utf-8").write(html) # la même page à la racine du site (hébergeur sans réécriture d'adresse)
