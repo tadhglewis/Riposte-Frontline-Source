@@ -21,7 +21,7 @@ const NET = {
   on: false, team: 0, remotes: new Map(), seen: new Map(), seenT: new Map(), ak: new Map(), sent: [], held: [], hitQ: 0, rid: 0, lastPub: 0, shots: 0, nick: '', status: '',
   startT: 0, ldKey: '', ldT: 0, lobbyTimer: 0, // lancement : début de l'attente (hôte), dernière progression envoyée
   pubs: new Map(), bases: new Map(), keyN: 0, // états publiés et reçus : derniers champs envoyés et reçus de chaque participant (netPack)
-  quickList: null, grp: '', autoT: 0, autoS: false, // « Jouer en ligne » : les parties à essayer ensuite, le groupe d'amis avec qui j'y vais ; salon public : heure du départ automatique
+  quickList: null, grp: '', guest: false, autoT: 0, autoS: false, // « Jouer en ligne » : les parties à essayer ensuite, le groupe d'amis avec qui j'y vais, arrivé par une invitation ; salon public : heure du départ automatique
   muted: new Set(), // joueurs masqués par ce joueur (leurs messages ne s'affichent plus chez lui), le temps du salon
   goneK: [0, 0], hostId: '', // éliminations de ceux qui ont quitté la partie, par équipe ; joueur hôte du salon (un autre : la partie a été reprise)
   kickAsk: '', // hôte : exclusion en attente de confirmation
@@ -75,7 +75,7 @@ function netStatus(t) { NET.status = t; const el = $('netStatus'); if (el) el.te
 function netHi() {
   const live = NET.on || !!(UI.flow && UI.flow.online);
   NET.lvSent = playerLevel();
-  return { t: 'hi', n: NET.nick, lv: NET.lvSent, v: NET_PROTO, tm: NET.on ? PL.ent.team : NET.team, g: NET.grp || undefined, in: live ? 1 : undefined };
+  return { t: 'hi', n: NET.nick, lv: NET.lvSent, v: NET_PROTO, tm: NET.on ? PL.ent.team : NET.team, g: NET.grp || undefined, i: NET.guest ? 1 : undefined, in: live ? 1 : undefined };
 }
 /* Mon niveau a changé (fin de partie, compte) : l'invité l'annonce à l'hôte, l'hôte met sa propre ligne à jour ; sans cela, le salon gardait le
    niveau de l'arrivée d'une partie à l'autre. */
@@ -162,7 +162,7 @@ function netLinkBad() {
 function netReset(msg) {
   if (NET.on) netLeaveMatch(true);
   clearTimeout(NET.lobbyTimer); netMigDone(true);
-  Object.assign(NET, { role: 'off', up: false, me: '', code: '', joined: false, phase: 'lobby', ldKey: '', lobbyTimer: 0, quick: false, quickJoin: false, quickList: null, grp: '', kickAsk: '', hostId: '', autoT: 0, autoS: false });
+  Object.assign(NET, { role: 'off', up: false, me: '', code: '', joined: false, phase: 'lobby', ldKey: '', lobbyTimer: 0, quick: false, quickJoin: false, quickList: null, grp: '', guest: false, kickAsk: '', hostId: '', autoT: 0, autoS: false });
   NET.players.clear(); NET.muted.clear(); chatClear(); $('netLeave').classList.add('hidden'); // (salon fermé pendant la question)
   netSalonLeave();
   netRender();
@@ -251,7 +251,20 @@ function netQuickNext(list) {
   if (s) netQuickGo(s.c, '', list); else netHost({ quick: 1 });
 }
 
+/* Inviter des amis : la fenêtre du site ; false hors du site. L'hôte retient qui invite, pour mettre l'ami dans la même équipe. */
+function netInvite() {
+  if (!DevsListened.invite()) return false;
+  if (NET.role === 'host') { const me = NET.players.get(NET.me); if (me) me.inv = performance.now(); } else netSend({ t: 'inv' });
+  return true;
+}
+
 /* ---------- Côté hôte ---------- */
+/* Partie publique : qui a sans doute invité l'ami qui arrive. Le dernier à avoir ouvert les invitations depuis le jeu (un quart d'heure au
+   plus) ; sinon, quand tous les joueurs sont dans la même équipe, l'un d'eux ; sinon on ne sait pas (le menu du site ne le dit pas au jeu). */
+function netInviter() {
+  const all = [...NET.players.values()], by = all.filter((p) => p.inv && performance.now() - p.inv < 900000).sort((a, b) => b.inv - a.inv)[0];
+  return by || (all.every((p) => p.t === all[0].t) ? all[0] : null);
+}
 function netHostMsg(id, m) {
   const now = performance.now();
   let pl = NET.players.get(id);
@@ -266,7 +279,7 @@ function netHostMsg(id, m) {
       if (inGame) pl.ig = true;
       if (was && NET.on) netStatus(`${_t('{0} est de retour.', pl.n)}`);
     } else {
-      const cnt = netTeamCounts(), g = typeof m.g === 'string' ? m.g.slice(0, 8) : '', mate = g && [...NET.players.values()].find((p) => p.g === g); // des amis arrivés ensemble : la même équipe
+      const cnt = netTeamCounts(), g = typeof m.g === 'string' ? m.g.slice(0, 8) : '', mate = g ? [...NET.players.values()].find((p) => p.g === g) : m.i && NET.cfg.pub ? netInviter() : null; // des amis arrivés ensemble, ou un invité et celui qui l'invite : la même équipe
       pl = { id, n: netClean(m.n), lv: clamp(m.lv | 0, 0, 100), t: inGame ? (m.tm === 1 ? 1 : 0) : mate && cnt[mate.t] < NET_TEAM ? mate.t : cnt[1] < cnt[0] ? 1 : 0, g, on: true, away: 0, ig: inGame, seen: now, ld: 0 };
       NET.players.set(id, pl);
       netStatus(`${_t('{0} a rejoint le salon.', pl.n)}`);
@@ -278,10 +291,11 @@ function netHostMsg(id, m) {
   // cadence par joueur : un client modifié ne fait pas rediffuser l'état du salon des centaines de fois par seconde
   const r = pl.rate || (pl.rate = { t: now, o: 0 });
   if (now - r.t >= 1000) { r.t = now; r.o = 0; }
-  if ((m.t === 'nick' || m.t === 'team' || m.t === 'lv') && ++r.o > 3) return;
+  if ((m.t === 'nick' || m.t === 'team' || m.t === 'lv' || m.t === 'inv') && ++r.o > 3) return;
   switch (m.t) {
     case 'nick': pl.n = netClean(m.n); netLobbyChanged(); break;
     case 'lv': pl.lv = clamp(m.lv | 0, 0, 100); netLobbyChanged(); break; // niveau monté depuis l'arrivée (netLevelSync)
+    case 'inv': pl.inv = now; break;
     case 'chat': chatHostRelay(id, m.x); break;
     case 'team': if (!pl.ig) { pl.t = 1 - pl.t; netLobbyChanged(); } break;
     case 'join': // arrivée en cours de partie (ou pendant le chargement : on ne l'attend pas)
@@ -1129,7 +1143,7 @@ const NET_PAGES = {
       { k: 'link', key: 'map', label: _t('Carte'), page: 'map', disabled: !setup },
       { k: 'link', key: 'setup', label: _t('Paramètres de partie'), page: 'setup' }, // l'invité y voit les règles, sans les changer
       { k: 'link', key: 'class', label: _t('Modifier la classe'), open: () => uiGo('classes') },
-      { k: 'link', key: 'invite', label: _t('Inviter des amis'), open: () => { if (!DevsListened.invite()) lmOpen(LM.scr.multi, 'invite'); } }); // la fenêtre d'invitation de Devs Listened ; hors du site, le code en grand, à copier ou partager
+      { k: 'link', key: 'invite', label: _t('Inviter des amis'), open: () => { if (!netInvite()) lmOpen(LM.scr.multi, 'invite'); } }); // la fenêtre d'invitation de Devs Listened ; hors du site, le code en grand, à copier ou partager
     if (!chatOff()) rows.push(
       { k: 'link', key: 'chat', label: _t('Discussion'), value: CHAT.unread ? String(CHAT.unread) : '', page: 'chat' }); // (pas de rangée pour quitter le salon : c'est Retour, netLeaveAsk)
     return { title: _t('Salon {0}', NET.code), sub: MD.name, rows, stage: netStage, preview: mapPreview(m, netMatchCfg()) };

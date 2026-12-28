@@ -104,7 +104,7 @@ function netFriends(room) {
   }
   Object.assign(NET, { role: room.isHost ? 'host' : 'client', joined: false, phase: 'lobby', t0: performance.now(), hostOpts: {} });
   if (room.isHost) NET.cfg = netMyCfg();
-  else NET.quickJoin = true; // une partie en cours : on y entre tout de suite
+  else Object.assign(NET, { quickJoin: true, guest: !room.returned }); // une partie en cours : on y entre tout de suite
   netdReset(NET.role, room.code); SALON.n++;
   netSalonIn(room);
   uiOpen('multi', ['main']);

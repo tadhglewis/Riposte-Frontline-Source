@@ -723,6 +723,7 @@ function menuInit() {
   arsInit(); skinScreenInit(); skinRefresh();
   // pause
   $('resumeBtn').addEventListener('click', resumeGame);
+  $('pmInvite').addEventListener('click', () => netInvite());
   $('quitBtn').addEventListener('click', () => { if (netHostGoes()) netQuit(); toMenu(); });
   for (const b of $$('[data-pm]')) b.addEventListener('click', () => pmView(b.dataset.pm));
   $('pmClassOk').addEventListener('click', commitClass);

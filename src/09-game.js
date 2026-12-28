@@ -575,6 +575,7 @@ function pauseGame() {
   MATCH.state = 'paused'; LOCK.escArmed = false; LOCK.quiet = false; $('pause').classList.add('show'); showLockPrompt(false);
   // la partie continue derrière le menu (en ligne comme en solo) : les bots jouent, le temps s'écoule
   $('quitBtn').firstElementChild.textContent = !MATCH.online ? _t('Quitter le match') : netHostGoes() ? _t('Quitter la partie') : NET.role === 'host' ? _t('Terminer la partie') : _t('Retour au salon');
+  $('pmInvite').classList.toggle('hidden', !MATCH.online);
   chatClose(); laneSuspend(); // une annonce du couloir reprendra à la reprise (09s-rankup.js)
   for (const k in KEYS) KEYS[k] = false; PL.held = false; PL.adsWant = false;
   pmOpen();
