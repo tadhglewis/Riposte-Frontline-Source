@@ -35,7 +35,7 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
     ok(st.card && st.btn === 'Installer sur Steam Deck', 'mode Bureau : carte « ' + st.btn + ' » : ' + st.txt);
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#deckGo')]);
     const txt = fs.readFileSync(await dl.path(), 'utf8');
-    ok(dl.suggestedFilename() === 'Installer Riposte.desktop', 'fichier téléchargé : ' + dl.suggestedFilename());
+    ok(dl.suggestedFilename() === 'Installer Flashpoint.desktop', 'fichier téléchargé : ' + dl.suggestedFilename());
     ok(txt.includes(`Exec=bash -c "curl -fsSL --create-dirs ${base}/deck/installer.sh -o ~/.cache/riposte-installer.sh && bash ~/.cache/riposte-installer.sh ${base}"`) && /Terminal=true/.test(txt) && !/[$`\\]/.test(txt.split('Exec=')[1]), 'raccourci : installe depuis l\'adresse de la page (' + base + ')');
     ok(await p.evaluate(() => $('deckGo').textContent === 'Télécharger de nouveau' && /Téléchargements/.test($('deckTxt').textContent)), 'après le téléchargement : la carte dit quoi faire');
     if (OUT) await p.screenshot({ path: path.join(OUT, 'deck-bureau.png') });

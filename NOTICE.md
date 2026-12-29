@@ -1,12 +1,14 @@
-# Riposte: Frontline, ce qui n'est pas sous licence MIT
+# Flashpoint, ce qui n'est pas sous licence MIT
 
-Le code du jeu est sous licence MIT (fichier `LICENSE`). Les éléments ci-dessous n'en relèvent pas : ils restent sous leurs propres
+Flashpoint est une adaptation de Riposte: Frontline, de BenDBS (https://github.com/BenDBSS/Riposte-Frontline-Source). Ce n'est pas le jeu
+officiel, qui est à https://www.playriposte.com. Le code du jeu est sous licence MIT (fichier `LICENSE`). Les éléments ci-dessous n'en relèvent pas : ils restent sous leurs propres
 conditions, que la licence MIT ne remplace pas. Pour faire votre propre jeu à partir de ce code, remplacez-les ou vérifiez que leurs
 conditions vous le permettent.
 
-1. **Nom et logo.** Le nom « Riposte: Frontline » et le logo appartiennent à l'auteur, tous droits réservés : `assets/logo.webp`,
-   les images de `assets/icon/` et `assets/deck/`, et leurs copies dans `dist/` (`icons/`, `deck/`, `favicon.ico`). Une copie ou une
-   adaptation du jeu porte un autre nom et un autre logo, et ne se présente pas comme le jeu officiel.
+1. **Nom et logo.** Le nom « Riposte: Frontline » et son logo appartiennent à BenDBS, tous droits réservés. Cette adaptation porte donc un
+   autre nom et un autre logo, faits pour ce dépôt : `assets/logo.webp`, `assets/apercu.jpg`, les images de `assets/icon/` et
+   `assets/deck/`, et leurs copies dans `dist/`. L'ancien nom ne reste que pour citer le jeu d'origine, et dans des adresses et des noms
+   de fichiers dont dépendent la progression des joueurs et les anciens liens.
 2. **Musiques** : le thème des menus, `dist/menu-theme.mp3`, est « Battle for Mars » de sperrylion
    (https://opengameart.org/content/battle-for-mars), CC0, remix de « Predynastic Dawn » de Bobjt (CC0). `assets/rankup.mp3`, `assets/sfx/fin/m_victory.mp3` et
    `assets/sfx/fin/m_defeat.mp3` sont écrits pour ce dépôt et rendus par `tools/sfx/musique.py` avec les instruments de VSCO 2 Community
@@ -26,14 +28,16 @@ conditions vous le permettent.
 
 ---
 
-# Riposte: Frontline, what is not under the MIT License
+# Flashpoint, what is not under the MIT License
 
-The game code is under the MIT License (`LICENSE` file). The items below are not: they keep their own terms, which the MIT License
+Flashpoint is an adaptation of Riposte: Frontline by BenDBS (https://github.com/BenDBSS/Riposte-Frontline-Source). It is not the official
+game, which is at https://www.playriposte.com. The game code is under the MIT License (`LICENSE` file). The items below are not: they keep their own terms, which the MIT License
 does not replace. To build your own game from this code, replace them or check that their terms allow it.
 
-1. **Name and logo.** The name "Riposte: Frontline" and the logo belong to the author, all rights reserved: `assets/logo.webp`, the
-   images in `assets/icon/` and `assets/deck/`, and their copies in `dist/` (`icons/`, `deck/`, `favicon.ico`). A copy or adaptation
-   of the game uses another name and another logo, and does not present itself as the official game.
+1. **Name and logo.** The name "Riposte: Frontline" and its logo belong to BenDBS, all rights reserved. So this adaptation has another
+   name and another logo, made for this repository: `assets/logo.webp`, `assets/apercu.jpg`, the images in `assets/icon/` and
+   `assets/deck/`, and their copies in `dist/`. The old name only remains to credit the original game, and in addresses and file names
+   that players' progress and old links depend on.
 2. **Music**: the menu theme, `dist/menu-theme.mp3`, is "Battle for Mars" by sperrylion (https://opengameart.org/content/battle-for-mars), CC0,
    a remix of "Predynastic Dawn" by Bobjt (CC0).
    `assets/rankup.mp3`, `assets/sfx/fin/m_victory.mp3` and `assets/sfx/fin/m_defeat.mp3` were written for this repository and are rendered
