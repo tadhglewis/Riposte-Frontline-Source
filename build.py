@@ -2,7 +2,7 @@
 three.js r147 est servi par le site (assets/vendor, tools/vendor.py) ; les modules de src/ sont concaténés dans l'ordre alphabétique.
 Les images (assets/menu-bg.webp et sa carte de profondeur assets/menu-depth.webp, assets/logo.webp) sont intégrées en data URI, et
 changelog.json (journal des mises à jour, validé ici) dans shell.html, à la place des marqueurs qui y figurent. La musique
-des menus, dist/menu-theme.mp3, reste un fichier à côté du HTML : build.py n'en met que l'adresse (avec un condensat) dans
+des menus, assets/music/menu-theme.mp3, reste un fichier à côté du HTML : build.py n'en met que l'adresse (avec un condensat) dans
 la page. Les textures photo des cartes aussi (un fichier par surface dans dist/tex/, chargé au lancement d'une carte),
 et leurs illustrations (dist/maps/).
 Écrit aussi dist/version.json : l'identifiant de la version construite, que le jeu consulte pour se mettre à jour."""
@@ -70,14 +70,13 @@ for f in sorted(glob.glob("assets/vendor/hdri/*.exr")):
 # cuites (anim : node tools/dev/anim/cuire.mjs depuis le pack Mixamo hors dépôt, lues par src/06ab-anim.js) et la fanfare de montée de niveau (rankup, assets/rankup.mp3, src/05b-rankup-sound.js). Absent (réseau coupé) : le jeu
 # démarre sans eux, avec ses replis.
 grain="assets/arme/surface.webp"
-anim=None
-# Animations : Mixamo permet de les livrer dans un jeu, pas à part (NOTICE.md, 3). Elles n'existent donc dans ce dépôt que dans le jeu construit :
-# assets/anim/ (hors dépôt) si on vient de les cuire, sinon celles du socle déjà construit.
+# Animations : Mixamo permet de les livrer dans un jeu, pas à part (NOTICE.md, 3). Ce dépôt ne les a donc que dans
+# assets/socle.js, une copie du socle du jeu avec tout ce qu'il contient ; seules ses animations sont relues ici. Si on vient de les cuire dans
+# assets/anim/ (hors dépôt), elles viennent de là et la copie est refaite : la commiter.
 if not os.path.exists("assets/anim/clips.json"):
-    for f in glob.glob("dist/tex/socle.*.js"):
-        anim=json.loads(open(f,encoding="utf-8").read()[len("window.SOCLE="):].rstrip(";\n"))["anim"]
-    if not anim: raise SystemExit("animations introuvables : ni assets/anim/, ni dist/tex/socle.*.js")
-    print("animations cuites : reprises du jeu déjà construit,",len(anim["clips"]),"clips")
+    if not os.path.exists("assets/socle.js"): raise SystemExit("animations introuvables : ni assets/anim/, ni assets/socle.js")
+    anim=json.loads(open("assets/socle.js",encoding="utf-8").read()[len("window.SOCLE="):].rstrip(";\n"))["anim"]
+    print("animations cuites : reprises de assets/socle.js,",len(anim["clips"]),"clips")
 else:
     anim=json.load(open("assets/anim/clips.json",encoding="utf-8")); anim.pop("layout",None)
     anim["b"]=base64.b64encode(open("assets/anim/clips.bin","rb").read()).decode("ascii")
@@ -91,6 +90,7 @@ socle_js("socle-ui","(function(s){s.setProperty('--key-art',"+json.dumps("url("+
 tissus={k:data_uri(f"assets/tenue/{k}.webp") if os.path.exists(f"assets/tenue/{k}.webp") else "" for k in ("tissus","teinte")}
 socle_js("socle","window.SOCLE="+json.dumps({"depth":data_uri("assets/menu-depth.webp"),"grain":data_uri(grain) if os.path.exists(grain) else "",**tissus,"anim":anim,
     "rankup":base64.b64encode(open("assets/rankup.mp3","rb").read()).decode("ascii")},separators=(",",":"))+";\n")
+if os.path.exists("assets/anim/clips.json"): shutil.copyfile("dist/"+socle["socle"],"assets/socle.js")
 # three.js r147 et ses modules d'exemples (assets/vendor/three-r147.js, tools/vendor.py) : même emballage, chargé juste avant le code du jeu
 three=open("assets/vendor/three-r147.js",encoding="utf-8").read()
 if "</script" in three.lower(): raise SystemExit("assets/vendor/three-r147.js contient </script")
@@ -149,7 +149,7 @@ if shutil.which("node"):
 shell=open("shell.html",encoding="utf-8").read()
 # Réduction (tools/minif.py) : commentaires et blancs inutiles retirés du script et de la feuille de style, rien de renommé ni de
 # réécrit (même arbre syntaxique : node tools/dev/check_minif.js). RIPOSTE_LISIBLE=1 python3 build.py garde le code tel quel, pour
-# lire une pile d'appels ou déboguer dans le navigateur ; à ne pas commiter (dist/ suit toujours la construction réduite).
+# lire une pile d'appels ou déboguer dans le navigateur.
 if not os.environ.get("RIPOSTE_LISIBLE"):
     n0=len(js); js=minif.js(js)
     a=shell.index("<style>")+len("<style>"); b=shell.index("</style>",a); n1=b-a
@@ -232,9 +232,10 @@ for bloc in re.findall(r'<script type="application/ld\+json">(.*?)</script>',htm
 open("dist/robots.txt","w",encoding="utf-8").write("User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: "+SITE+"/sitemap.xml\n")
 open("dist/sitemap.xml","w",encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     '  <url><loc>'+SITE+'/</loc><lastmod>'+log[0]["date"]+'</lastmod></url>\n</urlset>\n')
-# Musique des menus : dist/menu-theme.mp3 est livré à côté du HTML (pas embarqué) ; l'adresse porte un condensat pour le cache. Absent : pas de musique.
+# Musique des menus : assets/music/menu-theme.mp3 est livré à côté du HTML (pas embarqué) ; l'adresse porte un condensat pour le cache. Absent : pas de musique.
 music=""
-if os.path.exists("dist/menu-theme.mp3"):
+if os.path.exists("assets/music/menu-theme.mp3"):
+    shutil.copyfile("assets/music/menu-theme.mp3","dist/menu-theme.mp3")
     music="menu-theme.mp3?v="+hashlib.sha1(open("dist/menu-theme.mp3","rb").read()).hexdigest()[:8]
 html=html.replace("__MENU_MUSIC__",music)
 print("musique des menus :",music or "aucune")

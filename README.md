@@ -18,7 +18,7 @@ account screens say that accounts are not available.
 Online play goes through [Devs Listened](https://github.com/tadhglewis/devslistened/blob/main/docs/multiplayer.md), so players never
 see each other's IP address: `src/09d-netsalon.js` connects the game to it. To try it with several players on one computer, build with
 `DL_SDK=/sdk/v1/multiplayer.js python3 build.py`, then run `pnpm --filter @platform/rooms dev <this folder>/dist` in the devslistened
-repository and open the `/try` page it prints. Build again without `DL_SDK` before you commit `dist/`.
+repository and open the `/try` page it prints.
 
 ## Build and play
 
@@ -30,7 +30,7 @@ python3 build.py
 
 The script assembles `dist/riposte-frontline.html`, the game page, along with `dist/tex/` and `dist/sfx/` (textures and sounds,
 loaded when a map starts). Open `dist/riposte-frontline.html` in a recent browser (Chrome, Edge, Firefox) with those folders next to
-it. The `dist/` folder of this repository is already built.
+it. `dist/` isn't in the repository: Devs Listened builds it from the source with the same command.
 
 ## How the code is organized
 
@@ -48,7 +48,7 @@ The game is written in French: code, comments and tool output. `src/*.js` is joi
 | `src/08-*` | player, controls, killstreaks, vehicles |
 | `src/09-*` | match, loading, network, menus, touch and gamepad controls, interface |
 | `i18n/en.txt` | English texts (the game is written in French, English is the default language) |
-| `assets/` | textures, sounds, icons (the baked animations are only in the built game, see `NOTICE.md`) |
+| `assets/` | textures, sounds, icons (the baked animations are only inside `assets/socle.js`, see `NOTICE.md`) |
 | `tools/` | asset building (`build_*.py`), checks and visual tests (`tools/dev/`) |
 
 The visual tests in `tools/dev/visual/` open the game in Chromium (`cd tools/dev && npm ci`, then for example
