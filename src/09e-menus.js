@@ -443,7 +443,7 @@ function syncSettings() { syncOptions(); }
    o = { map, mode, diff, bots (en ligne : 0 ou 1), limit, time, online, edit, set(clé, valeur) } ; edit faux : lecture seule (invité d'un salon). */
 function matchRows(o) {
   const MD = MODES[o.mode] || MODES.tdm, ffa = o.mode === 'ffa', diffs = DIFF.map((d, i) => [i, d.name]), set = (k) => (v) => o.set(k, v), dis = !o.edit;
-  const teams = !o.online ? MD.teams : ffa ? (o.bots ? _t('Jusqu\u0027à 8 joueurs, complétés par des bots') : _t('Chacun pour soi, joueurs humains seulement'))
+  const teams = !o.online ? MD.teams : ffa ? (o.bots ? _t('Jusqu\u0027à 12 joueurs, des bots s\u0027il y en a moins de 8') : _t('Chacun pour soi, joueurs humains seulement'))
     : o.bots ? _t('6 contre 6, complétés par des bots') : _t('Deux équipes, joueurs humains seulement');
   const rows = [];
   if (dis) rows.push({ k: 'note', text: o.note || _t('Réglés par l\u0027hôte') });

@@ -1,5 +1,16 @@
 [
   {
+    "version": "5.6.2",
+    "date": "2026-12-29",
+    "changes": [
+      {
+        "t": "new",
+        "x": "Un salon en ligne accueille maintenant 12 joueurs, assez pour un vrai 6 contre 6. Les bots ne prennent que les places libres.",
+        "x_en": "An online lobby now holds 12 players, enough for a full 6 v 6. Bots only take the empty places."
+      }
+    ]
+  },
+  {
     "version": "5.6.1",
     "date": "2026-12-29",
     "changes": [
