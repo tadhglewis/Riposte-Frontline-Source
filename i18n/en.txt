@@ -660,7 +660,6 @@ Les niveaux, l'expérience et les statistiques sont des éléments de jeu, sans 
 5. Disponibilité et responsabilité ⇒ 5. Availability and liability
 Le jeu est fourni "en l'état", gratuitement, sans garantie de disponibilité continue : il peut être interrompu, modifié ou arrêté, et les données de compte peuvent être perdues en cas d'incident. Dans la mesure permise par la loi, l'éditeur n'est pas responsable des dommages indirects liés à l'usage du jeu. ⇒ The game is provided "as is", free of charge, with no guarantee of continuous availability: it may be interrupted, modified or shut down, and account data may be lost in the event of an incident. To the extent permitted by law, the publisher is not liable for indirect damages related to the use of the game.
 6. Propriété ⇒ 6. Ownership
-Le jeu, son code et ses contenus restent à leur éditeur. Les textures et éclairages employés sont sous licence CC0 (voir les crédits du menu principal). Vos données de compte restent les vôtres (voir la politique de confidentialité). ⇒ The game, its code and its content remain with its publisher. The textures and lighting used are under the CC0 license (see the credits in the main menu). Your account data remains yours (see the privacy policy).
 7. Résiliation ⇒ 7. Termination
 Vous pouvez supprimer votre compte à tout moment depuis Profil. ⇒ You can delete your account at any time from Profile.
 8. Droit applicable, modifications, contact ⇒ 8. Governing law, changes, contact
@@ -1630,3 +1629,24 @@ Inviter dans mon salon ⇒ Invite to my lobby
 Sprinter, retenir son souffle en lunette ⇒ Sprint, hold your breath when scoped
 pour avancer. Poussé au-delà du cercle, il fait sprinter. ⇒ to move. Pushed past the circle, it sprints.
 Se déplacer (analogique). L3 (appui sur le bâton) pour sprinter, en lunette pour retenir son souffle ⇒ Move (analog). L3 (press the stick) to sprint, in a scope to hold your breath
+
+# 09k-legal.js (crédits et licences)
+Le code du jeu est sous licence MIT. Les autres éléments gardent leurs propres licences (voir Crédits et licences). Vos données de compte restent les vôtres (voir la politique de confidentialité). ⇒ The game's code is under the MIT License. Everything else keeps its own license (see Credits and licenses). Your account data remains yours (see the privacy policy).
+Crédits et licences ⇒ Credits and licenses
+Le jeu ⇒ The game
+D'après {0}, de BenDBS. Cette copie n'est pas le jeu officiel. Le code est sous licence MIT, Copyright (c) 2026 BenDBSS. ⇒ Based on {0} by BenDBS. This copy is not the official game. The code is under the MIT License, Copyright (c) 2026 BenDBSS.
+Texte de la licence ⇒ License text
+Ce que la licence MIT ne couvre pas ⇒ What the MIT License does not cover
+Musique ⇒ Music
+Victoire, défaite et montée de niveau : instruments de VSCO 2 Community Edition ⇒ Victory, defeat and rank up: instruments from VSCO 2 Community Edition
+Sons ⇒ Sounds
+Ces sons ont été coupés et filtrés pour le jeu. ⇒ These sounds were cut and filtered for the game.
+Voix radio : Chatterbox, de Resemble AI (MIT), avec des voix de référence tirées de ⇒ Radio voices: Chatterbox by Resemble AI (MIT), with reference voices from
+et ⇒ and
+Échos des tirs : ⇒ Gunshot echoes:
+Tous les autres sons sont en CC0 ou dans le domaine public. ⇒ All other sounds are CC0 or in the public domain.
+Liste complète ⇒ Full list
+Images et animations ⇒ Images and animations
+Textures et ciels : ⇒ Textures and skies:
+Animations des soldats : ⇒ Soldier animations:
+Logiciels et polices ⇒ Software and fonts

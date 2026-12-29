@@ -14,11 +14,37 @@ const LEGAL = {
   dbRegion: '[région de la base Neon : Francfort recommandée]',
   tab: 'privacy',
 };
+/* Crédits et licences : ce que chaque licence demande de citer (NOTICE.md). Les textes complets sont livrés à côté de la page (build.py). */
+function creditsHtml() {
+  const a = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${esc(text)}</a>`;
+  const by4 = a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), cc0 = a('https://creativecommons.org/publicdomain/zero/1.0/', 'CC0 1.0');
+  const li = (rows) => `<ul>${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`;
+  return `<h4>${_t('Le jeu')}</h4><p>${_t('D\u0027après {0}, de BenDBS. Cette copie n\u0027est pas le jeu officiel. Le code est sous licence MIT, Copyright (c) 2026 BenDBSS.', a('https://www.playriposte.com', 'Riposte: Frontline'))}</p>
+<p>${a('LICENSE.txt', _t('Texte de la licence'))}<br>${a('NOTICE.txt', _t('Ce que la licence MIT ne couvre pas'))}</p>
+<h4>${_t('Musique')}</h4>${li([
+    `Battle for Mars, sperrylion, ${a('https://opengameart.org/content/battle-for-mars', 'OpenGameArt')}, ${cc0}`,
+    `${_t('Victoire, défaite et montée de niveau : instruments de VSCO 2 Community Edition')}, Versilian Studios, ${a('https://github.com/sgossner/VSCO-2-CE', 'GitHub')}, ${cc0}`])}
+<h4>${_t('Sons')}</h4><p>${_t('Ces sons ont été coupés et filtrés pour le jeu.')}</p>${li([
+    `Woodpeckers Pecking 4, Benboncan, ${a('https://freesound.org/people/Benboncan/sounds/66955/', 'Freesound')}, ${by4}`,
+    `Waterfall, Samuel Str\u00e5gefors (straget), ${a('https://freesound.org/people/straget/sounds/489073/', 'Freesound')}, ${by4}`,
+    `Grenade pin pull, CGEffex, ${a('https://freesound.org/people/CGEffex/sounds/93837/', 'Freesound')}, ${by4}`,
+    `${_t('Voix radio : Chatterbox, de Resemble AI (MIT), avec des voix de référence tirées de')} ${a('https://huggingface.co/datasets/mythicinfinity/libritts_r', 'LibriTTS-R')} (Koizumi et al., Google) ${_t('et')} ${a('https://huggingface.co/datasets/facebook/multilingual_librispeech', 'Multilingual LibriSpeech')} (Pratap et al., Facebook AI), ${by4}`,
+    `${_t('Échos des tirs :')} ${a('https://github.com/itsmusician/IR-Library', "Conner\u0027s Impulse Response Library")}, Copyright (c) 2022 Conner, MIT`,
+    `${_t('Tous les autres sons sont en CC0 ou dans le domaine public.')} ${a('credits-sfx.json', _t('Liste complète'))}`])}
+<h4>${_t('Images et animations')}</h4>${li([
+    `${_t('Textures et ciels :')} ${a('https://polyhaven.com', 'Poly Haven')}, ${a('https://ambientcg.com', 'ambientCG')}, ${cc0}. ${a('credits-tex.json', _t('Liste complète'))}`,
+    `${_t('Animations des soldats :')} ${a('https://www.mixamo.com', 'Mixamo')} (Adobe)`])}
+<h4>${_t('Logiciels et polices')}</h4>${li([
+    `${a('https://threejs.org', 'three.js')}, Copyright 2010-2022 Three.js Authors, MIT`,
+    `Barlow Condensed, Saira Stencil One, ${a('https://openfontlicense.org', 'SIL Open Font License 1.1')}`])}`;
+}
 function legalGo(tab) { LEGAL.tab = tab; uiGo('legal'); }
 function legalRender() {
   const body = $('lgBody'); if (!body) return;
-  seg($('lgTabs'), [['privacy', _t('Confidentialité')], ['terms', _t('Conditions d\u0027utilisation')], ['notice', _t('Mentions légales')]], () => LEGAL.tab, (v) => { LEGAL.tab = v; legalRender(); sfxUi('click'); });
-  $('lgSub').textContent = _t('Version du {0}', newsDate(LEGAL.version));
+  seg($('lgTabs'), [['privacy', _t('Confidentialité')], ['terms', _t('Conditions d\u0027utilisation')], ['notice', _t('Mentions légales')], ['credits', _t('Crédits et licences')]], () => LEGAL.tab, (v) => { LEGAL.tab = v; legalRender(); sfxUi('click'); });
+  const credits = LEGAL.tab === 'credits';
+  $('scr-legal').querySelector('h2').textContent = credits ? _t('Crédits et licences') : _t('Confidentialité et conditions');
+  $('lgSub').textContent = credits ? '' : _t('Version du {0}', newsDate(LEGAL.version));
   const L = { name: esc(LEGAL.name), address: esc(LEGAL.address), email: esc(LEGAL.email), db: esc(LEGAL.dbRegion) };
   body.scrollTop = 0; $('scr-legal').scrollTop = 0; // c'est l'écran qui défile : chaque onglet (et chaque ouverture) reprend le texte en haut
   if (LEGAL.tab === 'terms') {
@@ -27,11 +53,12 @@ function legalRender() {
 <h4>${_t('3. Comportement')}</h4><p>${_t('Sont interdits : tricher (modifier le jeu, falsifier des résultats ou de l\u0027expérience, exploiter une faille), usurper une identité (y compris celle de l\u0027équipe du jeu), choisir un nom d\u0027utilisateur, un nom d\u0027affichage ou une photo de profil injurieux, haineux, sexuels ou trompeurs, harceler d\u0027autres joueurs, y compris dans la discussion d\u0027un salon, et signaler un joueur à tort de façon répétée. Les mots grossiers ou haineux sont refusés dans les noms et masqués dans la discussion. Dans un salon, chacun peut masquer un joueur et l\u0027hôte peut l\u0027exclure ; tout joueur peut en signaler un autre depuis son profil. La modération peut retirer une photo, remettre un nom d\u0027affichage à son nom d\u0027utilisateur, retirer un joueur du classement, remettre une progression à zéro, suspendre ou supprimer un compte qui ne respecte pas ces règles. Dans Communauté, les messages suivent les mêmes règles, sans lien ni publicité. L\u0027équipe peut masquer ou effacer un message qui ne les respecte pas.')}</p>
 <h4>${_t('4. Progression')}</h4><p>${_t('Les niveaux, l\u0027expérience et les statistiques sont des éléments de jeu, sans valeur monétaire ni droit acquis. Ils peuvent être ajustés (équilibrage du jeu) ou corrigés (triche, erreur).')}</p>
 <h4>${_t('5. Disponibilité et responsabilité')}</h4><p>${_t('Le jeu est fourni "en l\u0027état", gratuitement, sans garantie de disponibilité continue : il peut être interrompu, modifié ou arrêté, et les données de compte peuvent être perdues en cas d\u0027incident. Dans la mesure permise par la loi, l\u0027éditeur n\u0027est pas responsable des dommages indirects liés à l\u0027usage du jeu.')}</p>
-<h4>${_t('6. Propriété')}</h4><p>${_t('Le jeu, son code et ses contenus restent à leur éditeur. Les textures et éclairages employés sont sous licence CC0 (voir les crédits du menu principal). Vos données de compte restent les vôtres (voir la politique de confidentialité).')}</p>
+<h4>${_t('6. Propriété')}</h4><p>${_t('Le code du jeu est sous licence MIT. Les autres éléments gardent leurs propres licences (voir Crédits et licences). Vos données de compte restent les vôtres (voir la politique de confidentialité).')}</p>
 <h4>${_t('7. Résiliation')}</h4><p>${_t('Vous pouvez supprimer votre compte à tout moment depuis Profil.')}</p>
 <h4>${_t('8. Droit applicable, modifications, contact')}</h4><p>${_t('Ces conditions sont régies par le droit français. Elles peuvent changer : la date en haut de cette page indique la version en vigueur, et un changement important vous sera signalé. Contact : {0}.', L.email)}</p>`;
     return;
   }
+  if (credits) { body.innerHTML = creditsHtml(); return; }
   if (LEGAL.tab === 'notice') {
     body.innerHTML = `<h4>${_t('Éditeur')}</h4><p>${L.name}<br>${L.address}<br>${_t('Contact : {0}', L.email)}</p>
 <h4>${_t('Hébergement')}</h4><p>${_t('Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (jeu et fonctions en ligne, exécutées en Europe). Base de données : Neon ({0}). Serveur de jeu (salons en ligne) : Fly.io, Inc. (serveur à Singapour).', L.db)}</p>`;
