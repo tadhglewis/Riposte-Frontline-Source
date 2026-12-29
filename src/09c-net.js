@@ -88,10 +88,10 @@ function netLevelSync() {
 const NET_ANON = /^(Soldat|Soldier)(-\d{3})?$/;
 /* Le nom donné par Devs Listened, '' s'il n'y en a pas ou s'il est refusé par le filtre. Le site peut l'envoyer après le chargement du jeu. */
 function netSiteNick() { const n = netCan() ? netClean(DevsListened.name) : ''; return NET_ANON.test(n) ? '' : n; }
-/* Mon pseudo : celui du compte, celui tapé dans le jeu (NET.own), le nom du site, ou un pseudo provisoire */
+/* Mon pseudo : celui du compte, le nom du site (il ne se change pas dans le jeu), celui tapé dans le jeu (NET.own), ou un pseudo provisoire */
 function netNick() {
   const el = $('netName'), typed = ((el && el.value) || '').trim();
-  let n = ACCT.user ? ACCT.user.displayName : NET.own ? typed : netSiteNick() || typed; // connecté : le nom d'affichage du compte
+  let n = ACCT.user ? ACCT.user.displayName : netSiteNick() || typed; // connecté : le nom d'affichage du compte
   n = n ? netClean(n) : _t('Soldat') + '-' + (100 + Math.floor(Math.random() * 900));
   NET.nick = n; if (el) el.value = n;
   return n;
@@ -104,7 +104,7 @@ function netNickTell() {
 /* Le site m'a donné un nom, ou un autre, pendant que je suis dans un salon */
 function netSiteNamed() {
   const n = netSiteNick();
-  if (n && n !== NET.nick && !NET.own && !ACCT.user) { netNick(); netNickTell(); }
+  if (n && n !== NET.nick && !ACCT.user) { netNick(); netNickTell(); }
 }
 function netTeamCounts() { const c = [0, 0]; for (const p of NET.players.values()) c[p.t]++; return c; }
 
@@ -232,6 +232,8 @@ async function netPubFetch() {
 function netPubRender() { const L = LM.scr.multi; if (L && !netInLobby() && UI.screen === 'multi') lmRender(L); } // la liste est la scène de l'accueil du menu Multijoueur (NET_PAGES)
 /* Liste relue toutes les 5 s, seulement écran Multijoueur ouvert, hors salon et page visible */
 function netPubTick() {
+  const n = netSiteNick(); // le nom du site est arrivé, ou a changé, hors d'un salon (dans un salon : netSiteNamed)
+  if (n && n !== NET.nick && NET.role === 'off') { netNick(); netRender(); acctChip(); }
   if (NETP.busy || !netCan() || UI.screen !== 'multi' || netInLobby() || document.hidden || Date.now() - NETP.at < 5000) return;
   NETP.busy = true; netPubFetch().finally(() => { NETP.busy = false; });
 }
@@ -1138,7 +1140,7 @@ const NET_PAGES = {
     rows.push({ k: 'btn', key: 'quick', label: _t('Jouer en ligne'), sub: _t('Avec d\u0027autres joueurs, contre des bots en attendant'), run: () => netQuick(), disabled: !can });
     rows.push({ k: 'btn', key: 'create', label: _t('Créer un salon'), sub: _t('Entre amis, sur invitation. Vous réglez la partie.'), run: () => netHost(), disabled: !can });
     rows.push({ k: 'link', key: 'join', label: _t('Rejoindre un salon'), sub: _t('Avec le code ou le lien de l\u0027hôte'), page: 'join' });
-    if (!ACCT.user) rows.push({ k: 'text', key: 'name', label: _t('Votre pseudo'), input: $('netName') }); // connecté : le nom d'affichage du compte sert de pseudo
+    if (!ACCT.user && !netSiteNick()) rows.push({ k: 'text', key: 'name', label: _t('Votre pseudo'), input: $('netName') }); // connecté, ici ou sur Devs Listened : ce nom-là sert de pseudo
     rows.push({ k: 'node', node: $('netDiag') });
     return { title, sub, rows, stage: netPubStage };
   },
@@ -1230,7 +1232,7 @@ function netRender(o = {}) {
 function netInit() {
   let nick = ''; try { nick = localStorage.getItem('cod_nick') || ''; } catch (e) { /* stockage indisponible */ }
   NET.own = !!nick && !NET_ANON.test(nick);
-  if (!NET.own) nick = netSiteNick(); // pas de pseudo choisi dans le jeu : le nom donné sur Devs Listened
+  nick = netSiteNick() || (NET.own ? nick : ''); // le nom donné par Devs Listened passe avant un pseudo choisi dans le jeu, qui reste en mémoire pour jouer sans compte
   NET.nick = nick ? netClean(nick) : '';
   $('netName').value = NET.nick;
   lmMount($('scr-multi'), { pages: NET_PAGES, home: 'home', col: $('netList'), stage: $('netStage'), panel: $('netPanel'), preview: $('netPrev'), preview2: $('netPrev2'), title: $('scr-multi').querySelector('h2'), sub: $('scr-multi').querySelector('.shead p'), screen: 'multi', bin: $('netBin') });
