@@ -6,7 +6,7 @@ Call of Duty games: https://www.playriposte.com
 This repository is a snapshot of the game's source code, version 5.6.0. It is updated from time to time, not with every
 release of the game. You can read it,
 download it and use it for your own games under the MIT License (`LICENSE`), except for the items listed in `NOTICE.md` (name and
-logo, music, soldier animations, some sounds). Development happens elsewhere, so pull requests are not merged. To report a problem,
+logo, soldier animations, some sounds). Development happens elsewhere, so pull requests are not merged. To report a problem,
 use the Community space in the game.
 
 ## What is inside
@@ -50,7 +50,7 @@ The game is written in French: code, comments and tool output. `src/*.js` is joi
 | `src/08-*` | player, controls, killstreaks, vehicles |
 | `src/09-*` | match, loading, network, menus, touch and gamepad controls, interface |
 | `i18n/en.txt` | English texts (the game is written in French, English is the default language) |
-| `assets/` | textures, sounds, baked animations, icons |
+| `assets/` | textures, sounds, icons (the baked animations are only in the built game, see `NOTICE.md`) |
 | `tools/` | asset building (`build_*.py`), checks and visual tests (`tools/dev/`) |
 
 The visual tests in `tools/dev/visual/` open the game in Chromium (`cd tools/dev && npm ci`, then for example

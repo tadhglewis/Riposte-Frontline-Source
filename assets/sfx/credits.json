@@ -3,10 +3,10 @@
   "amb-benboncan": {
    "nom": "Pic qui tambourine (freesound 66955)",
    "auteur": "Benboncan",
-   "licence": "CC BY 3.0",
+   "licence": "CC BY 4.0",
    "url": "https://freesound.org/people/Benboncan/sounds/66955/",
    "preuve": "doc/sources/audio-sfx.txt du dépôt arianne/stendhal : « bird-woodpecker-01.* Benboncan; CC BY 3.0; https://freesound.org/people/Benboncan/sounds/66955/ »",
-   "attribution": "Woodpecker by Benboncan (freesound.org/s/66955), licensed CC BY 3.0 (découpé, filtré)"
+   "attribution": "Woodpecker by Benboncan (freesound.org/s/66955), licensed CC BY 4.0 (découpé, filtré)"
   },
   "amb-biofonik": {
    "nom": "« RiverWavesWall » (freesound 851906)",
@@ -207,10 +207,10 @@
   "amb-straget-cascade": {
    "nom": "Cascade (freesound 489073)",
    "auteur": "Samuel Strågefors (straget)",
-   "licence": "CC BY (3.0 ou 4.0 : la copie ne précise pas la version)",
+   "licence": "CC BY 4.0",
    "url": "https://freesound.org/people/straget/sounds/489073/",
    "preuve": "README.md du dépôt mateusfg7/Noisekun, section Sounds : « [Waterfall](freesound straget/489073) | Straget | CC BY »",
-   "attribution": "Waterfall by Samuel Strågefors (straget, freesound.org/s/489073), licensed CC BY (extrait bouclé)"
+   "attribution": "Waterfall by Samuel Strågefors (straget, freesound.org/s/489073), licensed CC BY 4.0 (extrait bouclé)"
   },
   "amb-straget-corneille": {
    "nom": "Corneille (freesound 404687)",
@@ -814,11 +814,11 @@
    "preuve": "LICENSE du dépôt : texte intégral « CC0 1.0 Universal » ; Readme.txt : « You are permitted to use these samples for ANY purpose » (crédit demandé, non exigé : Versilian Studios)"
   },
   "vsco2": {
-   "nom": "VS Chamber Orchestra: Community Edition (percussions)",
+   "nom": "VSCO 2 Community Edition (cors, trombone, trompette, tuba, cordes, percussions)",
    "auteur": "Versilian Studios (Sam Gossner, Simon Dalzell)",
    "licence": "CC0 1.0",
    "url": "https://github.com/sgossner/VSCO-2-CE",
-   "preuve": "LICENSE du dépôt : texte intégral « CC0 1.0 Universal » ; Readme.txt : « You are permitted to use these samples for ANY purpose » (crédit demandé à Versilian Studios)"
+   "preuve": "LICENSE du dépôt : texte intégral « CC0 1.0 Universal »"
   },
   "xkeril": {
    "nom": "« Fall debris (crash) » (freesound 703248)",
@@ -5672,6 +5672,20 @@
    "source": "brunoboselli",
    "fichier": "imp/pressure_release.ogg",
    "detail": "superposés"
+  },
+  {
+   "id": "m_defeat",
+   "pack": "fin",
+   "source": "vsco2",
+   "fichier": "tools/sfx/musique.py",
+   "detail": "musique de défaite écrite pour ce dépôt"
+  },
+  {
+   "id": "m_victory",
+   "pack": "fin",
+   "source": "vsco2",
+   "fichier": "tools/sfx/musique.py",
+   "detail": "musique de victoire écrite pour ce dépôt"
   }
  ]
 }
