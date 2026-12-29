@@ -5,8 +5,8 @@
     "changes": [
       {
         "t": "new",
-        "x": "Le jeu change de nom : Riposte: Frontline devient Flashpoint, avec un nouveau logo. Vos niveaux, vos armes et vos réglages ne changent pas.",
-        "x_en": "The game has a new name: Riposte: Frontline becomes Flashpoint, with a new logo. Your levels, weapons and settings stay the same."
+        "x": "Le jeu change de nom : Riposte: Frontline devient Flashpoint, avec un nouveau logo et une nouvelle adresse. Les niveaux et les réglages repartent de zéro à cette adresse.",
+        "x_en": "The game has a new name: Riposte: Frontline becomes Flashpoint, with a new logo and a new address. Levels and settings start over at that address."
       }
     ]
   },

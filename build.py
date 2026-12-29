@@ -174,8 +174,7 @@ for k in ("favicon-64","favicon-96","apple-touch-icon","icon-192","icon-512"):
 # Aperçu des liens partagés (balises og: de shell.html) : assets/apercu.jpg (composée par tools/dev/apercu.py), copiée comme les icônes avec
 # une empreinte (cache indéfini). SITE est l'adresse publique de référence du jeu (lien canonique, og:url, og:image) : les autres
 # adresses (sans www, préversions, anciennes adresses .vercel.app) y renvoient ou n'ont pas à être référencées.
-# L'adresse garde l'ancien nom du jeu : la progression des joueurs est dans leur navigateur, attachée à cette adresse, et les invitations y mènent.
-SITE="https://riposte-frontline.tadhglewis.com"
+SITE="https://flashpoint.tadhglewis.com"
 data=open("assets/apercu.jpg","rb").read(); apercu="icons/apercu."+hashlib.sha1(data).hexdigest()[:8]+".jpg"
 if not os.path.exists("dist/"+apercu): open("dist/"+apercu,"wb").write(data)
 for f in glob.glob("dist/icons/apercu.*.jpg"):

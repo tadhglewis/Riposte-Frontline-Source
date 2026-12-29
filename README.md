@@ -1,14 +1,11 @@
 <h1 align="center"><img src="assets/logo.webp" alt="Flashpoint" width="640"></h1>
 
 **Flashpoint** is a free first-person shooter played in the browser, on desktop and on phones, in the spirit of modern
-Call of Duty games: https://riposte-frontline.tadhglewis.com
+Call of Duty games: https://flashpoint.tadhglewis.com
 
 It is based on [Riposte: Frontline](https://www.playriposte.com) by BenDBS, from the
 [source code](https://github.com/BenDBSS/Riposte-Frontline-Source) of version 5.6.0. It is not the official game. You can read
 this code, download it and use it for your own games under the MIT License (`LICENSE`), except for the items listed in `NOTICE.md`.
-
-The game's address and `dist/riposte-frontline.html` keep the old name on purpose. Players' progress is saved in their browser for
-that address, and old links lead there.
 
 ## What is inside
 

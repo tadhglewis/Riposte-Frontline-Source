@@ -1,7 +1,7 @@
 #!/bin/bash
 # Flashpoint sur Steam Deck : installation dans Steam, en mode Bureau (README « Steam Deck »).
 # Lancé par le fichier « Installer Flashpoint » que le jeu télécharge (bouton du menu principal sur Steam Deck), ou à la main :
-#   curl -fsSL https://riposte-frontline.tadhglewis.com/deck/installer.sh | bash
+#   curl -fsSL https://flashpoint.tadhglewis.com/deck/installer.sh | bash
 #   bash installer.sh [adresse du jeu] [--desinstaller]
 # Il installe Chrome (Flathub, pour l'utilisateur, sans mot de passe) et lui donne accès à la manette, écrit un lanceur qui ouvre le jeu en
 # ligne en plein écran (?deck=1 : mode Deck du jeu), ferme Steam, ajoute le raccourci (shortcuts.vdf) avec ses images (dossier grid) et la
@@ -10,7 +10,7 @@
 # sauvegarde à côté. Relancer l'installation remplace le raccourci au lieu d'en ajouter un. RIPOSTE_DECK_TEST=1 : sans Flatpak, sans
 # arrêt de Steam ni retour au mode Jeu (contrôle hors Steam Deck).
 set -u
-SITE="https://riposte-frontline.tadhglewis.com"
+SITE="https://flashpoint.tadhglewis.com"
 MODE=install
 for a in "$@"; do
   case "$a" in
@@ -21,7 +21,7 @@ done
 # https seulement (http pour un essai sur cette machine : tools/dev/check_deck.py) : le lanceur et ce qu'il télécharge ne passent pas en clair
 if ! [[ "$SITE" =~ ^https://[A-Za-z0-9.:-]+$ || "$SITE" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]+)?$ ]]; then echo "Adresse invalide : $SITE"; exit 1; fi
 APP="Flashpoint"
-# Le dossier, le lanceur et le profil de Chrome gardent l'ancien nom : la progression d'une installation déjà faite est dans ce profil.
+# Le dossier, le lanceur et le profil de Chrome gardent l'ancien nom : une nouvelle installation remplace ainsi l'ancienne.
 DIR="$HOME/.local/share/riposte-frontline"
 TEST="${RIPOSTE_DECK_TEST:-}"
 FR=; case "${LANG:-}${LC_ALL:-}" in fr*|*fr_*) FR=1 ;; esac

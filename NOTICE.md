@@ -7,8 +7,8 @@ conditions vous le permettent.
 
 1. **Nom et logo.** Le nom « Riposte: Frontline » et son logo appartiennent à BenDBS, tous droits réservés. Cette adaptation porte donc un
    autre nom et un autre logo, faits pour ce dépôt : `assets/logo.webp`, `assets/apercu.jpg`, les images de `assets/icon/` et
-   `assets/deck/`, et leurs copies dans `dist/`. L'ancien nom ne reste que pour citer le jeu d'origine, et dans des adresses et des noms
-   de fichiers dont dépendent la progression des joueurs et les anciens liens.
+   `assets/deck/`, et leurs copies dans `dist/`. L'ancien nom ne reste que pour citer le jeu d'origine, et dans des noms de
+   fichiers internes.
 2. **Musiques** : le thème des menus, `dist/menu-theme.mp3`, est « Battle for Mars » de sperrylion
    (https://opengameart.org/content/battle-for-mars), CC0, remix de « Predynastic Dawn » de Bobjt (CC0). `assets/rankup.mp3`, `assets/sfx/fin/m_victory.mp3` et
    `assets/sfx/fin/m_defeat.mp3` sont écrits pour ce dépôt et rendus par `tools/sfx/musique.py` avec les instruments de VSCO 2 Community
@@ -36,8 +36,7 @@ does not replace. To build your own game from this code, replace them or check t
 
 1. **Name and logo.** The name "Riposte: Frontline" and its logo belong to BenDBS, all rights reserved. So this adaptation has another
    name and another logo, made for this repository: `assets/logo.webp`, `assets/apercu.jpg`, the images in `assets/icon/` and
-   `assets/deck/`, and their copies in `dist/`. The old name only remains to credit the original game, and in addresses and file names
-   that players' progress and old links depend on.
+   `assets/deck/`, and their copies in `dist/`. The old name only remains to credit the original game, and in internal file names.
 2. **Music**: the menu theme, `dist/menu-theme.mp3`, is "Battle for Mars" by sperrylion (https://opengameart.org/content/battle-for-mars), CC0,
    a remix of "Predynastic Dawn" by Bobjt (CC0).
    `assets/rankup.mp3`, `assets/sfx/fin/m_victory.mp3` and `assets/sfx/fin/m_defeat.mp3` were written for this repository and are rendered
