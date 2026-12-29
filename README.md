@@ -1,13 +1,14 @@
-<h1 align="center"><img src="assets/logo.webp" alt="Riposte: Frontline" width="640"></h1>
+<h1 align="center"><img src="assets/logo.webp" alt="Flashpoint" width="640"></h1>
 
-**Riposte: Frontline** is a free first-person shooter played in the browser, on desktop and on phones, in the spirit of modern
-Call of Duty games: https://www.playriposte.com
+**Flashpoint** is a free first-person shooter played in the browser, on desktop and on phones, in the spirit of modern
+Call of Duty games: https://riposte-frontline.tadhglewis.com
 
-This repository is a snapshot of the game's source code, version 5.6.0. It is updated from time to time, not with every
-release of the game. You can read it,
-download it and use it for your own games under the MIT License (`LICENSE`), except for the items listed in `NOTICE.md` (name and
-logo, soldier animations, some sounds). Development happens elsewhere, so pull requests are not merged. To report a problem,
-use the Community space in the game.
+It is based on [Riposte: Frontline](https://www.playriposte.com) by BenDBS, from the
+[source code](https://github.com/BenDBSS/Riposte-Frontline-Source) of version 5.6.0. It is not the official game. You can read
+this code, download it and use it for your own games under the MIT License (`LICENSE`), except for the items listed in `NOTICE.md`.
+
+The game's address and `dist/riposte-frontline.html` keep the old name on purpose. Players' progress is saved in their browser for
+that address, and old links lead there.
 
 ## What is inside
 

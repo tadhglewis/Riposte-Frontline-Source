@@ -1,5 +1,16 @@
 [
   {
+    "version": "5.6.1",
+    "date": "2026-12-29",
+    "changes": [
+      {
+        "t": "new",
+        "x": "Le jeu change de nom : Riposte: Frontline devient Flashpoint, avec un nouveau logo. Vos niveaux, vos armes et vos réglages ne changent pas.",
+        "x_en": "The game has a new name: Riposte: Frontline becomes Flashpoint, with a new logo. Your levels, weapons and settings stay the same."
+      }
+    ]
+  },
+  {
     "version": "5.6.0",
     "date": "2026-10-25",
     "changes": [

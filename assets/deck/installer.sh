@@ -1,7 +1,7 @@
 #!/bin/bash
-# Riposte: Frontline sur Steam Deck : installation dans Steam, en mode Bureau (README « Steam Deck »).
-# Lancé par le fichier « Installer Riposte » que le jeu télécharge (bouton du menu principal sur Steam Deck), ou à la main :
-#   curl -fsSL https://www.playriposte.com/deck/installer.sh | bash
+# Flashpoint sur Steam Deck : installation dans Steam, en mode Bureau (README « Steam Deck »).
+# Lancé par le fichier « Installer Flashpoint » que le jeu télécharge (bouton du menu principal sur Steam Deck), ou à la main :
+#   curl -fsSL https://riposte-frontline.tadhglewis.com/deck/installer.sh | bash
 #   bash installer.sh [adresse du jeu] [--desinstaller]
 # Il installe Chrome (Flathub, pour l'utilisateur, sans mot de passe) et lui donne accès à la manette, écrit un lanceur qui ouvre le jeu en
 # ligne en plein écran (?deck=1 : mode Deck du jeu), ferme Steam, ajoute le raccourci (shortcuts.vdf) avec ses images (dossier grid) et la
@@ -10,7 +10,7 @@
 # sauvegarde à côté. Relancer l'installation remplace le raccourci au lieu d'en ajouter un. RIPOSTE_DECK_TEST=1 : sans Flatpak, sans
 # arrêt de Steam ni retour au mode Jeu (contrôle hors Steam Deck).
 set -u
-SITE="https://www.playriposte.com"
+SITE="https://riposte-frontline.tadhglewis.com"
 MODE=install
 for a in "$@"; do
   case "$a" in
@@ -20,7 +20,8 @@ for a in "$@"; do
 done
 # https seulement (http pour un essai sur cette machine : tools/dev/check_deck.py) : le lanceur et ce qu'il télécharge ne passent pas en clair
 if ! [[ "$SITE" =~ ^https://[A-Za-z0-9.:-]+$ || "$SITE" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]+)?$ ]]; then echo "Adresse invalide : $SITE"; exit 1; fi
-APP="Riposte: Frontline"
+APP="Flashpoint"
+# Le dossier, le lanceur et le profil de Chrome gardent l'ancien nom : la progression d'une installation déjà faite est dans ce profil.
 DIR="$HOME/.local/share/riposte-frontline"
 TEST="${RIPOSTE_DECK_TEST:-}"
 FR=; case "${LANG:-}${LC_ALL:-}" in fr*|*fr_*) FR=1 ;; esac
@@ -93,7 +94,8 @@ import glob, os, re, shutil, struct, sys, zlib
 mode, steam, d, app = sys.argv[1:5]
 exe = '"%s/riposte.sh"' % d
 appid = zlib.crc32((exe + app).encode('utf-8')) | 0x80000000  # identifiant du raccourci, écrit dans shortcuts.vdf : les images en portent le nom
-names = [app.lower(), app.lower().replace(':', '')]            # clé du raccourci dans les dispositions des commandes (sans le deux-points selon les versions)
+name = app.lower()                                             # clé du raccourci dans les dispositions des commandes
+older = ['riposte: frontline', 'riposte frontline']            # l'ancien nom du jeu (sans le deux-points selon les versions) : retiré
 
 # --- VDF binaire (shortcuts.vdf) : 00 table, 01 chaîne, 02 entier 32 bits, 03 flottant, 07 entier 64 bits, 08 fin de table
 def bparse(b):
@@ -166,9 +168,8 @@ for u in users:
         sc = root[0][2]
     except Exception as e:
         print('SKIP %s %s' % (uid, e)); continue
-    # notre raccourci : par son nom ou par son lanceur
-    mine = [e for e in sc if e[1] == 0 and ((field(e[2], 'AppName') and field(e[2], 'AppName')[2].decode('utf-8', 'replace').lower() == app.lower())
-            or (field(e[2], 'Exe') and b'riposte-frontline/riposte.sh' in field(e[2], 'Exe')[2]))]
+    # notre raccourci : par son lanceur, pas par son nom, qu'une autre application peut porter (Flashpoint Archive)
+    mine = [e for e in sc if e[1] == 0 and field(e[2], 'Exe') and b'riposte-frontline/riposte.sh' in field(e[2], 'Exe')[2]]
     olds = [struct.unpack('<I', field(e[2], 'appid')[2])[0] for e in mine if field(e[2], 'appid')]
     sc[:] = [e for e in sc if e not in mine]
     if mode == 'install':
@@ -198,9 +199,9 @@ for u in users:
         try:
             m = tparse(open(cf, encoding='utf-8').read()) if os.path.exists(cf) else [['controller_config', []]]
             body = m[0][1]
-            body[:] = [kv for kv in body if kv[0] not in names]
+            body[:] = [kv for kv in body if kv[0] not in [name, *older]]
             if mode == 'install' and pick:
-                for n in names: body.append([n, [['template', pick]]])
+                body.append([name, [['template', pick]]])
             os.makedirs(cc, exist_ok=True); backup(cf)
             open(cf + '.tmp', 'w', encoding='utf-8').write(tdump(m)); os.replace(cf + '.tmp', cf)
         except Exception as e:
