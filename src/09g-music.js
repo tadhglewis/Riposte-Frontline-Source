@@ -1,6 +1,6 @@
 /* ==========================================================================
    MUSIQUE DES MENUS
-   Le thème (dist/menu-theme.mp3, à côté du HTML) joue dans les menus principaux et s'éteint en fondu dès le lancement
+   Le thème (assets/music/menu-theme.mp3, à côté du HTML dans dist/) joue dans les menus principaux et s'éteint en fondu dès le lancement
    d'une partie (écran de chargement, choix de la classe compris ; il revient si on annule). Au retour d'une partie
    il repart du début de la piste. Ni la pause, ni les résultats n'ont de musique.
    Le fichier n'est pas dans le HTML : il n'est téléchargé (en flux) que quand les menus sont affichés, et son adresse

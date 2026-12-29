@@ -4,12 +4,12 @@ __pycache__/
 !docs/*.png
 # icône du jeu : sources et fichiers publiés, à versionner (sinon absents en production)
 !assets/icon/*.png
-!dist/icons/*.png
 # images du raccourci Steam (version Steam Deck)
 !assets/deck/*.png
-!dist/deck/*.png
 .DS_Store
 node_modules/
+# le jeu construit : python3 build.py
+/dist/
 package/
 
 # banc de test des salons (tools/nettest)
