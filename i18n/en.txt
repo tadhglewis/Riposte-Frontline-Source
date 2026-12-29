@@ -389,6 +389,10 @@ Rejoindre la partie ⇒ Join the match
 En attente de l'hôte ⇒ Waiting for the host
 
 # 09d-netsalon.js
+La partie est en cours. Rejoignez-la quand vous voulez. ⇒ A match is on. Join it whenever you like.
+Les ombres changeront au prochain lancement du jeu. ⇒ Shadows will change the next time the game starts.
+Votre progression ⇒ Your progress
+Votre niveau, vos armes et vos classes sont enregistrés dans ce navigateur. Ils ne vous suivent pas sur un autre appareil. ⇒ Your level, weapons and classes are saved in this browser. They do not follow you to another device.
 Vous avez ouvert ce salon dans un autre onglet. ⇒ You opened this lobby in another tab.
 Le salon est fermé. ⇒ The lobby is closed.
 
@@ -436,7 +440,6 @@ Classe en cours : {0}. ⇒ Current class: {0}.
 Vous venez d'apparaître. La classe {0} peut être équipée tout de suite{1}. ⇒ You just spawned. Class {0} can be equipped right away{1}.
 La classe {0} sera équipée à votre prochaine réapparition. ⇒ Class {0} will be equipped at your next respawn.
 Classe {0} équipée ⇒ Class {0} equipped
-Changer de langue recharge le jeu. Vous quittez le salon. Continuer ? ⇒ Changing the language reloads the game. You will leave the lobby. Continue?
 Jeu ⇒ Game
 Langue ⇒ Language
 Automatique ⇒ Automatic
@@ -578,8 +581,6 @@ Connectez-vous pour jouer en ligne. ⇒ Sign in to play online.
 Serveur injoignable : réessayez dans un instant. ⇒ Server unreachable: try again in a moment.
 Compte et progression ⇒ Account and progression
 <p class="hint">Chargement du profil...</p> ⇒ <p class="hint">Loading the profile...</p>
-Comptes indisponibles ⇒ Accounts unavailable
-<div class="card"><p class="hint">Les comptes ne sont pas joignables depuis cette page (page ouverte depuis un fichier, ou serveur injoignable). Vous pouvez jouer sans compte. La progression n'est pas enregistrée.</p><button class="btn" id="acRetry" type="button">Réessayer</button></div> ⇒ <div class="card"><p class="hint">Accounts cannot be reached from this page (page opened from a file, or server unreachable). You can play without an account. Progression is not saved.</p><button class="btn" id="acRetry" type="button">Retry</button></div>
 Une erreur est survenue. ⇒ An error occurred.
 J'ai 15 ans au moins et j'accepte les ⇒ I am at least 15 years old and I accept the
 conditions d'utilisation ⇒ terms of use
@@ -931,7 +932,6 @@ Pont suspendu ⇒ Suspension bridge
 # Divers ajoutés après coup
 Moyenne allégée ⇒ Medium (light)
 Minimale ⇒ Minimum
-Les ombres changent au prochain lancement du jeu. Relancer maintenant ? ⇒ Shadows change the next time the game starts. Restart now?
 +{0} cartouches ⇒ +{0} shells
 +{0} munitions ({1}) ⇒ +{0} ammo ({1})
 {0} et {1} ⇒ {0} and {1}
@@ -1062,7 +1062,6 @@ affichage 3D interrompu par l'appareil ⇒ 3D display interrupted by the device
 Copié ⇒ Copied
 Compilation des shaders : {0} % ⇒ Compiling shaders: {0}%
 le pilote graphique a refusé {0} programmes de rendu ⇒ the graphics driver rejected {0} render programs
-Changer de mode graphique recharge le jeu. Vous quittez le salon. Continuer ? ⇒ Changing graphics mode reloads the game. You will leave the lobby. Continue?
 Mode graphique économique (si le jeu s'interrompt ou affiche du noir, relance le jeu) ⇒ Economy graphics mode (if the game gets interrupted or shows black, reloads the game)
 Rapport graphique ⇒ Graphics report
 Rapport de performances ⇒ Performance report

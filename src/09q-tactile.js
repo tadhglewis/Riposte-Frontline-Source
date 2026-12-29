@@ -18,7 +18,7 @@
    - plein écran et paysage au lancement d'une partie, écran gardé allumé, pause quand la page passe en arrière-plan.
    Voir README, « Version mobile ».
    ========================================================================== */
-const TOUCH = { on: false, mx: 0, mz: 0, sprint: false, lastT: -1e9, lookK: 2.8, R: 51, kx: 1, ky: 1 }; // lookK : un pixel de doigt vaut lookK pixels de souris (2,3 avant la 3.0.1, trop lent) ; R : rayon du joystick en pixels (12,5 u, voir touchSize)
+const TOUCH = { on: false, seen: false, mx: 0, mz: 0, sprint: false, lastT: -1e9, lookK: 2.8, R: 51, kx: 1, ky: 1 }; // lookK : un pixel de doigt vaut lookK pixels de souris (2,3 avant la 3.0.1, trop lent) ; R : rayon du joystick en pixels (12,5 u, voir touchSize)
 const TC = { root: null, el: {}, move: null, look: null, fire: new Set(), ads: null, autoOn: null, dblOn: null, tap: null, show: false, dead: false, wake: null, hint: false, runOn: false, stickRun: false, edit: false, sel: null, drag: null, lay: {} };
 
 /* Bornes et disposition d'origine des boutons (09qb-tactile-layout.js : déclarées ici parce que touchInit, en bas de ce fichier, s'en sert au chargement) */
@@ -53,7 +53,7 @@ function touchDetect() {
   const pref = Settings.touch;
   TOUCH.on = pref === 'on' || (pref !== 'off' && COARSE);
   document.body.classList.toggle('touch', TOUCH.on);
-  if (TC.root) { touchReset(); if (!TOUCH.on) { TC.show = false; TC.root.classList.add('hidden'); } }
+  if (TC.root) { touchReset(); TC.root.classList.remove('only-pause'); if (!TOUCH.on) { TC.show = false; TC.root.classList.add('hidden'); } }
 }
 /* Lâche tout : joystick, regard, tirs, boutons (pause, fin de partie, changement d'écran) */
 function touchReset() {
@@ -246,6 +246,13 @@ function touchStick(e) {
    du résultat ('finish'), rien : les commandes n'y servent plus, le HUD s'efface (#hud.finish), les boutons aussi (retour du propriétaire :
    ils restaient affichés derrière « Victoire » ou « Défaite »). Pendant une killcam, la couche reste, sans ses boutons ni son joystick
    (mode « mort ») : un toucher passe la relecture */
+/* Contrôles tactiles coupés sur un écran tactile (ou touché depuis le chargement) : le bouton Pause reste seul en partie. Sans lui, plus rien
+   ne mènerait au menu pause ni aux Options, où ils se remettent (retour d'un joueur). */
+function touchOffTick() {
+  const show = MATCH.state === 'playing' && (COARSE || TOUCH.seen);
+  if (show === TC.show) return;
+  TC.show = show; TC.root.classList.toggle('only-pause', show); TC.root.classList.toggle('hidden', !show);
+}
 function touchTick() {
   touchModeSync();
   if (TC.edit) return; // disposition en cours de modification : rien ne se cache ni ne se montre tout seul
@@ -305,7 +312,7 @@ function touchInit() {
   touchNoBrowserGestures();
   // un toucher n'importe où (bouton de l'interface, carte de la frappe) : la souris que le navigateur simule ensuite (mousemove, mousedown, click) ne compte pas. Sans cela,
   // toucher un bouton à côté de la carte de la frappe faisait filer le point visé au bord de la carte puis confirmait la frappe (gardes TOUCH.lastT de 08-player.js et 09-game.js)
-  for (const ev of ['pointerdown', 'pointerup']) addEventListener(ev, (e) => { if (e.pointerType === 'touch') TOUCH.lastT = performance.now(); }, true);
+  for (const ev of ['pointerdown', 'pointerup']) addEventListener(ev, (e) => { if (e.pointerType === 'touch') { TOUCH.lastT = performance.now(); TOUCH.seen = true; } }, true);
   touchBuild();
   if (TOUCH.on && !localStorageHas('dc_settings')) { Settings.fsGame = true; saveSettings(); } // première visite sur téléphone : plein écran par défaut
   // carte de la frappe aérienne : le doigt place la zone, on peut la faire glisser, et la frappe part là où le doigt se lève (levé hors de la carte : rien ne part,

@@ -533,8 +533,8 @@ function netClientMsg(m) {
   switch (m.t) {
     case 'lobby': {
       if (!Array.isArray(m.players)) return;
-      if (!NET.joined) { NET.joined = true; netStatus(_t('Vous êtes dans le salon. En attente du lancement par l\u0027hôte.')); }
       NET.phase = netPhase(m.phase);
+      if (!NET.joined) { NET.joined = true; netStatus(NET.phase === 'lobby' ? _t('Vous êtes dans le salon. En attente du lancement par l\u0027hôte.') : _t('La partie est en cours. Rejoignez-la quand vous voulez.')); }
       NET.cfg = netCfg(m.cfg);
       const hp = m.players.find((p) => p && p.h), hid = hp && typeof hp.id === 'string' ? hp.id : '';
       if (hid && NET.hostId && hid !== NET.hostId && NET.on) { hudMsg(_t('La partie continue avec un nouvel hôte.'), 'neutral', 2.5); } // partie reprise par un autre joueur
@@ -1157,6 +1157,7 @@ const NET_PAGES = {
       { k: 'link', key: 'map', label: _t('Carte'), page: 'map', disabled: !setup },
       { k: 'link', key: 'setup', label: _t('Paramètres de partie'), page: 'setup' }, // l'invité y voit les règles, sans les changer
       { k: 'link', key: 'class', label: _t('Modifier la classe'), open: () => uiGo('classes') },
+      { k: 'link', key: 'options', label: _t('Options'), open: () => uiGo('options') },
       { k: 'link', key: 'invite', label: _t('Inviter des amis'), open: () => { if (!netInvite()) lmOpen(LM.scr.multi, 'invite'); } }); // la fenêtre d'invitation de Devs Listened ; hors du site, le code en grand, à copier ou partager
     if (!chatOff()) rows.push(
       { k: 'link', key: 'chat', label: _t('Discussion'), value: CHAT.unread ? String(CHAT.unread) : '', page: 'chat' }); // (pas de rangée pour quitter le salon : c'est Retour, netLeaveAsk)

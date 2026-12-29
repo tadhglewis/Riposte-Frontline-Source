@@ -45,7 +45,7 @@ function newsClose() { $('whatsnew').classList.add('hidden'); newsMarkSeen(); }
 /* Fenêtre « Quoi de neuf » : une fois par grande version, jamais sur un lien d'invitation à un salon */
 function newsPopup() {
   const r = newsMajor();
-  if (!r || new URLSearchParams(location.search).get('salon')) return;
+  if (!r || (netCan() && DevsListened.invitedTo)) return;
   $('wnKicker').textContent = _t('Mise à jour {0} · {1}', r.version, newsDate(r.date));
   $('wnTitle').textContent = newsTitle(r);
   $('wnList').innerHTML = newsChanges(r.changes);

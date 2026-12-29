@@ -43,6 +43,7 @@ function netSalonRefused(why) {
 function netSalonIn(room) {
   Object.assign(SALON, { r: room, ph: '', ended: 0 });
   Object.assign(NET, { up: true, me: room.me.id, code: room.code, hostSeen: performance.now(), hostId: room.host ? room.host.id : '' });
+  NET.nick = netRoomNick(room.me.name);
   NETD.code = room.code; netdLog('salon ' + room.code + ' : entré, hôte ' + room.isHost);
   const on = (e, f) => room.on(e, (...a) => { if (SALON.r === room) f(...a); });
   on('m', netSalonMsg);
@@ -57,6 +58,11 @@ function netSalonIn(room) {
   if (room.isHost) { if (NET.role === 'client') NET.cfg = netMyCfg(); netHostUp(); return; } // (tous partis : le salon est à moi)
   NET.role = 'client'; NET.quickList = null;
   netSend(netHi());
+}
+/* Deux joueurs du même nom : le salon appelle le second « Sam 2 », et le jeu aussi (16 caractères au plus, le numéro compris) */
+function netRoomNick(name) {
+  const k = name.startsWith(NET.nick) ? /^ \d+$/.exec(name.slice(NET.nick.length)) : null;
+  return k ? NET.nick.slice(0, 16 - k[0].length).trim() + k[0] : NET.nick;
 }
 function netSalonMsg(m, from) {
   if (!m || typeof m !== 'object' || from.id === NET.me) return;
@@ -83,29 +89,38 @@ function netSalonBack() {
 }
 function netSalonLeave() { const r = SALON.r; SALON.r = null; SALON.n++; if (r) r.leave(); }
 
-/* Le jeu est chargé : le bouton « Inviter des amis » du site ouvre un salon, un lien d'invitation y entre, et une page rechargée y revient */
+/* Le jeu est chargé : le bouton « Inviter des amis » du site ouvre un salon, un lien d'invitation y entre, et une page rechargée ou rouverte
+   y revient, sans entrer d'elle-même dans la partie (netFriends) */
 function netAutoJoin() {
   if (!netCan()) return;
-  DevsListened.withFriends({ maxPlayers: NET_MAX, name: NET.nick || undefined }, netFriends, (e) => {
+  const code = DevsListened.invitedTo;
+  if (code) { uiOpen('multi', ['main']); netStatus(_t('Connexion au salon {0}...', code)); netRender(); } // (le serveur met quelques secondes s'il dormait)
+  // le nom tapé dans le jeu, lu à chaque entrée ; sans lui, la bibliothèque prend celui du site
+  DevsListened.withFriends({ maxPlayers: NET_MAX, get name() { return NET.own ? netClean($('netName').value) : undefined; } }, netFriends, (e) => {
     if (NET.role !== 'off') return;
     netdReset('client', DevsListened.invitedTo || ''); NETD.why = (e && e.reason) || 'offline';
     if (MATCH.state === 'menu') uiOpen('multi', ['main']);
     netFail(netWhy(NETD.why));
   });
 }
+/* room.returned : la page a été rechargée, ou fermée puis rouverte. Le joueur retrouve son salon, et choisit lui-même de rejoindre la partie
+   (« Rejoindre la partie ») : fermer le jeu doit laisser voir les menus et les Options. */
 function netFriends(room) {
+  const live = !!room.shared.ph && room.shared.ph !== 'lobby', back = room.returned;
+  // il joue déjà à autre chose, ou il était seul contre des bots : rien à retrouver
+  if (back && (MATCH.state !== 'menu' || UI.flow || (live && room.isHost && !room.others.length))) { room.leave(); return; }
   if (NET.role !== 'off') netReset();
   if (MATCH.state !== 'menu') toMenu(); // une partie solo en cours laisse la place au salon
   netNick();
   // l'hôte dont la page est rechargée ne sait plus rien de la partie qui tournait : un autre joueur la reprend, et il y revient en invité
-  if (room.isHost && room.returned && room.shared.ph && room.shared.ph !== 'lobby' && room.others.some((p) => !p.away)) {
+  if (room.isHost && back && live && room.others.some((p) => !p.away)) {
     const code = room.code; room.leave();
-    uiOpen('multi', ['main']); netJoinLobby(code); NET.quickJoin = NET.role === 'client';
+    uiOpen('multi', ['main']); netJoinLobby(code);
     return;
   }
   Object.assign(NET, { role: room.isHost ? 'host' : 'client', joined: false, phase: 'lobby', t0: performance.now(), hostOpts: {} });
   if (room.isHost) NET.cfg = netMyCfg();
-  else Object.assign(NET, { quickJoin: true, guest: !room.returned }); // une partie en cours : on y entre tout de suite
+  else Object.assign(NET, { quickJoin: !back, guest: !back }); // invité dans une partie en cours : on y entre tout de suite
   netdReset(NET.role, room.code); SALON.n++;
   netSalonIn(room);
   uiOpen('multi', ['main']);

@@ -771,7 +771,7 @@ function frame(now) {
   vsyncTrack(now); if (capWait(now)) return; // limite de cadence, économie d'énergie (01-core.js)
   if (LAG.on && MATCH.state === 'playing' && lagSkip()) return; // le GPU n'a pas fini l'image précédente : on n'allonge pas la file, la souris sera lue à la prochaine (01-core.js)
   capTake(now);
-  if (TOUCH.on) touchTick();
+  if (TOUCH.on) touchTick(); else touchOffTick();
   const t0 = performance.now(), interval = now - lastT;
   // pas de temps jamais négatif (horodatage d'image antérieur au précédent) : les lissages exponentiels divergeraient
   let dt = clamp(interval / 1000, 0, 0.05); lastT = now;

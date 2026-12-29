@@ -88,10 +88,28 @@ function acctAvatarFallback(box, u, level) {
   const im = box.querySelector('img');
   if (im) im.addEventListener('error', () => { box.innerHTML = acctAvatar({ ...u, avatar: null }, level); }, { once: true });
 }
+/* Le joueur quand il n'y a pas de comptes ; null : il n'a pas de nom */
+function acctLocalUser() { const n = (NET.own && NET.nick) || netSiteNick(); return n ? { username: n, displayName: n } : null; }
+/* Écran Profil sans comptes : le niveau des parties jouées dans ce navigateur (06r-arsenal.js) */
+function acctLocalHtml() {
+  const me = acctLocalUser(), xp = Math.floor(ARS.px), l = levelOfXp(xp), a = pxpForLevel(l), need = l < 100 ? pxpForLevel(l + 1) - a : 0, into = xp - a;
+  return `<div class="card ac-top"><span class="acct-av pl-av">${acctAvatar(me, l)}</span>
+    <div class="ac-id"><h3>${esc(me ? me.displayName : _t('Profil'))}</h3><p>${_t('Niveau {0}', l)}</p>
+      <div class="ac-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${into}"><i style="transform:scaleX(${need ? into / need : 1})"></i></div>
+      <div class="ac-xp">${_t('{0} · {1} XP en tout', need ? _t('{0} / {1} XP avant le niveau {2}', into, need, l + 1) : _t('Niveau maximal'), xp)}</div></div></div>
+    <p class="hint">${_t('Votre niveau, vos armes et vos classes sont enregistrés dans ce navigateur. Ils ne vous suivent pas sur un autre appareil.')}</p>`;
+}
 function acctChip() {
   const chip = $('acctChip'); if (!chip) return;
   // pas encore de réponse du serveur (ou serveur injoignable) : le joueur déjà connecté sur cet appareil est reconnu d'après la mémoire de l'appareil
   const h = !ACCT.user && ACCT.state !== 'ready' ? acctHint() : null, known = h && h.on ? { username: h.u, displayName: h.n, avatar: h.a } : null;
+  if (ACCT_NONE) { // pas de comptes ici : le nom de Devs Listened (ou celui tapé dans le jeu) et le niveau gardé dans ce navigateur
+    const me = acctLocalUser(), l = playerLevel();
+    chip.classList.toggle('out', !me); $('acctAv').innerHTML = acctAvatar(me, l);
+    $('acctName').textContent = me ? me.displayName : _t('Profil'); $('acctSub').textContent = _t('Niveau {0}', l);
+    chip.setAttribute('aria-label', me ? _t('Profil de {0}, niveau {1}', me.displayName, l) : _t('Profil'));
+    return;
+  }
   const u = ACCT.user || known, lv = ACCT.user ? (ACCT.level ? ACCT.level.level : 1) : known ? h.l : 0;
   chip.classList.toggle('out', !u);
   $('acctAv').innerHTML = acctAvatar(u, lv);
@@ -133,8 +151,7 @@ function acctRender() {
   $('scr-profile').classList.toggle('ac-coding', !!ACCT.code); // écran du code : pas de bouton Retour (voir uiBack)
   if (ACCT.state === 'init') { sub.textContent = _t('Compte et progression'); body.innerHTML = _t('<p class="hint">Chargement du profil...</p>'); return; }
   if (ACCT.state === 'off') {
-    sub.textContent = _t('Comptes indisponibles'); body.innerHTML = _t('<div class="card"><p class="hint">Les comptes ne sont pas joignables depuis cette page (page ouverte depuis un fichier, ou serveur injoignable). Vous pouvez jouer sans compte. La progression n\u0027est pas enregistrée.</p><button class="btn" id="acRetry" type="button">Réessayer</button></div>');
-    $('acRetry').addEventListener('click', async () => { await acctLoad(); acctRender(); });
+    sub.textContent = _t('Votre progression'); body.innerHTML = acctLocalHtml();
     return;
   }
   if (ACCT.code) return acctRenderCode(body, sub);
