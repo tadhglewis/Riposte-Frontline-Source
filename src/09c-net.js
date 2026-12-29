@@ -13,7 +13,7 @@
    Modèle « le tireur décide » : celui qui tire calcule ses touches
    et les adresse à la victime, qui applique les dégâts et annonce sa mort.
    ========================================================================== */
-const NET_PROTO = 11, NET_LOAD_WAIT = 45, NET_MAX = 8, NET_TEAM = 6, NET_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const NET_PROTO = 11, NET_LOAD_WAIT = 45, NET_MAX = 12, NET_TEAM = 6, NET_FFA = 8, NET_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const NET_WSPECIAL = { nade: _t('Grenade'), tknife: _t('Couteau de lancer'), air: _t('Frappe aérienne'), knife: _t('Couteau'), heli: _t('Hélicoptère'), drone: _t('Drone kamikaze'), mecha: _t('Mecha'), fall: _t('Chute'), zone: _t('Désert') }; // fall : chute dans le vide (voidDeath) ; zone : resté hors de la zone ronde (zoneDeath, 02-relief.js)
 const NET = {
   role: 'off', up: false, me: '', code: '', joined: false, t0: 0, hostSeen: 0, hbT: 0, lastSend: 0, // up : relié au salon (faux pendant une coupure)
@@ -427,9 +427,9 @@ function netRebalanceBots() {
   if (NET.role !== 'host' || !NET.on) return;
   const hum = [0, 0];
   for (const pl of NET.players.values()) if (pl.ig) hum[pl.t]++;
-  const ffa = NET.cfg.mode === 'ffa'; // chacun pour soi : un seul groupe, complété jusqu'à NET_MAX joueurs
+  const ffa = NET.cfg.mode === 'ffa'; // chacun pour soi : un seul groupe, complété par des bots jusqu'à NET_FFA soldats
   for (const t of ffa ? [-1] : [0, 1]) {
-    const want = !NET.cfg.bots ? 0 : ffa ? Math.max(0, NET_MAX - hum[0] - hum[1]) : Math.max(0, NET_TEAM - hum[t]);
+    const want = !NET.cfg.bots ? 0 : ffa ? Math.max(0, NET_FFA - hum[0] - hum[1]) : Math.max(0, NET_TEAM - hum[t]);
     const pool = entities.filter((e) => !e.isPlayer && !e.isRemote && (ffa || e.team === t));
     let active = pool.filter((b) => b.netBot);
     while (active.length > want) { const b = active.find((x) => !x.alive) || active[active.length - 1]; netBotOff(b); active = active.filter((x) => x !== b); }
@@ -567,7 +567,7 @@ function netClientMsg(m) {
       if (NET.on && (MATCH.state === 'playing' || MATCH.state === 'paused')) matchFinish();
       else if (UI.flow && UI.flow.online && !NET.on) { NET.phase = 'lobby'; uiOpen('multi', ['main']); netStatus(_t('L\u0027hôte a annulé la partie.')); }
       break;
-    case 'deny': netReset(m.why === 'full' ? _t('Ce salon est complet (8 joueurs).') : m.why === 'kick' ? _t('L\u0027hôte vous a exclu du salon.') : _t('Votre version du jeu diffère de celle de l\u0027hôte. Rechargez la page.')); break;
+    case 'deny': netReset(m.why === 'full' ? _t('Ce salon est complet (12 joueurs).') : m.why === 'kick' ? _t('L\u0027hôte vous a exclu du salon.') : _t('Votre version du jeu diffère de celle de l\u0027hôte. Rechargez la page.')); break;
   }
 }
 function netPhase(ph) { return ph === 'playing' || ph === 'loading' ? ph : 'lobby'; }
@@ -1087,7 +1087,7 @@ function netChatOpen() { const L = LM.scr.multi, f = L && L.stack[L.stack.length
 /* Les réglages du salon, pour les rangées des paramètres de la partie (matchRows) */
 function netMatchCfg() { return { map: NET.cfg.map, mode: NET.cfg.mode, diff: NET.cfg.diff, bots: NET.cfg.bots, limit: NET.cfg.limit, time: NET.cfg.time, online: true, edit: netEdit(), set: netSetupSet }; }
 /* Les joueurs d'une équipe (ou tous, chacun pour soi) : niveau, nom, étiquettes ; un joueur sur lequel on peut agir ouvre ses actions.
-   Puis les places libres que les bots prendront (6 par équipe, 8 en tout chacun pour soi). */
+   Puis les places libres que les bots prendront (6 par équipe, jusqu'à 8 soldats en tout chacun pour soi). */
 function netPlayerRows(t, ffa) {
   const host = NET.role === 'host', lobby = NET.phase === 'lobby', rows = [];
   for (const p of NET.players.values()) {
@@ -1099,7 +1099,7 @@ function netPlayerRows(t, ffa) {
     const acts = other || (!ffa && lobby); // masquer, exclure ; soi-même : changer d'équipe
     rows.push({ k: 'player', key: p.id, label: p.n, lv: p.lv | 0, tags, me: !other, page: acts ? 'player' : null, params: p.id });
   }
-  const free = (ffa ? NET_MAX : NET_TEAM) - rows.length, diff = (DIFF[NET.cfg.diff] || DIFF[1]).name;
+  const free = (ffa ? NET_FFA : NET_TEAM) - rows.length, diff = (DIFF[NET.cfg.diff] || DIFF[1]).name;
   if (NET.cfg.bots) for (let i = 0; i < free; i++) rows.push({ k: 'player', key: 'bot' + t + '-' + i, label: diff, bot: true });
   if (!rows.length) rows.push({ k: 'note', text: _t('Personne') });
   return rows;
@@ -1130,7 +1130,7 @@ function netTeamSwap(id) {
 }
 const NET_PAGES = {
   home: () => {
-    const rows = [], can = netCan(), title = _t('Multijoueur'), sub = _t('Parties en ligne, publiques ou entre amis, jusqu\u0027à 8 joueurs');
+    const rows = [], can = netCan(), title = _t('Multijoueur'), sub = _t('Parties en ligne, publiques ou entre amis, jusqu\u0027à 12 joueurs');
     if (NET.status && NET.status !== netHello()) rows.push({ k: 'node', node: $('netStatus') }); // un message (connexion, salon introuvable...), pas l'invite d'accueil
     if (!acctOnlineOk()) { // le multijoueur demande un compte
       rows.push({ k: 'note', text: _t('Le multijoueur demande un compte. Votre nom et votre progression vous suivent d\u0027une partie à l\u0027autre. Le mode Solo reste ouvert à tous.') });
