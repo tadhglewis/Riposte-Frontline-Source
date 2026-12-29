@@ -486,7 +486,7 @@ function startMatch(opt = {}) {
   // résolution dynamique : l'échelle reste la meilleure estimation, mais l'attente avant de remonter (doublée à chaque remontée ratée) repart de zéro
   Object.assign(DYN, { good: 0, slow: 0, need: 4, lastUp: -1e9 }); DYN.win.length = 0;
   if (!opt.online && netInLobby()) netQuit();
-  MATCH.online = !!opt.online; if (MATCH.online) hostBgInit(); // hôte en arrière-plan : la partie continue (hostBgTick)
+  MATCH.online = !!opt.online;
   const want = MATCH.online ? NET.cfg.mode : Settings.mode, mode = !MODES[want] || !CURMAP.def || (want === 'dom' && !CURMAP.def.dom) ? 'tdm' : want; // en ligne, le mode est celui du salon
   MATCH.limit = MATCH.online ? NET.cfg.limit : Settings[MODES[mode].key];
   SMOKES.length = 0; PL.flashT = 0; MATCH.score = [0, 0]; MATCH.time = 0; MATCH.timeLeft = (MATCH.online ? NET.cfg.time : Settings.minutes) * 60; MATCH.uav = [0, 0]; MATCH.uavPing = [null, null]; MATCH.sat = [0, 0]; MATCH.iem = [0, 0]; MATCH.events = []; MATCH.winner = -1;
@@ -720,7 +720,7 @@ function botsTick(dt, t) {
   }
 }
 /* Une image de partie (en jeu, en pause en ligne, annonce du résultat) : le temps, les règles, le joueur, les bots, les projectiles, le réseau ;
-   renvoie le pas de temps (ralenti pendant l'annonce du résultat). bg : simulation seule, onglet de l'hôte en arrière-plan (hostBgTick) ;
+   renvoie le pas de temps (ralenti pendant l'annonce du résultat). bg : simulation seule, onglet de l'hôte en arrière-plan (hiddenTick) ;
    ni carte tactique, ni HUD, ni enregistrement de la killcam */
 function matchTick(dt, bg) {
   const fin = MATCH.state === 'finish';
@@ -741,23 +741,12 @@ function matchTick(dt, bg) {
   netUpdate(dt);
   return dt;
 }
-/* Hôte d'une partie en ligne dont l'onglet passe en arrière-plan (autre onglet, autre fenêtre, écran éteint) : le navigateur n'appelle plus
-   requestAnimationFrame, et la partie s'arrêtait chez lui ; ses bots, qu'il est seul à faire jouer, restaient figés chez tous les joueurs
-   jusqu'à son retour (signalé par un joueur : « en début de partie, les bots sont AFK »). Un petit worker donne alors le rythme (20 fois par
-   seconde : ses messages ne sont pas bridés comme les minuteries d'un onglet caché) et l'hôte fait tourner la partie, sans rien dessiner.
-   Un téléphone qui suspend le navigateur arrête tout : la migration de l'hôte prend alors le relais (09c-net.js). */
-const HOSTBG = { wk: null, last: 0 };
-function hostBgInit() {
-  if (HOSTBG.wk) return;
-  try {
-    const url = URL.createObjectURL(new Blob(['setInterval(function () { postMessage(0); }, 50);'], { type: 'text/javascript' }));
-    HOSTBG.wk = new Worker(url);
-    HOSTBG.wk.onmessage = hostBgTick;
-  } catch (e) { HOSTBG.wk = null; } // pas de worker : comme avant, la partie s'arrête avec l'onglet
-}
-function hostBgTick() {
-  const now = performance.now(), dt = clamp((now - (HOSTBG.last || now)) / 1000, 0, 0.1); HOSTBG.last = now;
-  if (!document.hidden || !MATCH.online || !NET.on || NET.role !== 'host') return;
+/* Hôte d'une partie en ligne dont l'onglet passe en arrière-plan (autre onglet, autre fenêtre) : ses bots, qu'il est seul à faire jouer,
+   resteraient figés chez tous les joueurs jusqu'à son retour. La bibliothèque des salons continue alors d'appeler requestAnimationFrame
+   (« runHidden », 09d-netsalon.js), et l'hôte fait tourner la partie sans rien dessiner. Un téléphone qui suspend le navigateur arrête
+   tout : la migration de l'hôte prend alors le relais (09c-net.js). */
+function hiddenTick(dt) {
+  if (!MATCH.online || !NET.on || NET.role !== 'host') return;
   if (MATCH.state !== 'playing' && MATCH.state !== 'paused' && MATCH.state !== 'finish') return;
   const fin = MATCH.state === 'finish';
   matchTick(dt, true);
@@ -767,6 +756,7 @@ function hostBgTick() {
 let lastT = performance.now(), frameN = 0;
 function frame(now) {
   requestAnimationFrame(frame);
+  if (document.hidden) { const dt = clamp((now - lastT) / 1000, 0, 0.1); lastT = now; hiddenTick(dt); return; }
   if (GPUX.halt) return; // contexte WebGL perdu en partie : plus rien à dessiner, la fenêtre « Affichage 3D interrompu » propose de relancer (01a-gpu.js)
   vsyncTrack(now); if (capWait(now)) return; // limite de cadence, économie d'énergie (01-core.js)
   if (LAG.on && MATCH.state === 'playing' && lagSkip()) return; // le GPU n'a pas fini l'image précédente : on n'allonge pas la file, la souris sera lue à la prochaine (01-core.js)

@@ -30,7 +30,7 @@ function netWhy(why) {
 /* Entrée dans un salon, ou ouverture d'un nouveau (o.create) */
 function netSalonJoin(o) {
   const n = ++SALON.n;
-  DevsListened.join(Object.assign({ maxPlayers: NET_MAX, name: NET.nick }, o)).then((room) => {
+  DevsListened.join(Object.assign({ maxPlayers: NET_MAX, name: NET.nick, runHidden: true }, o)).then((room) => {
     if (n === SALON.n) netSalonIn(room); else room.leave(); // le joueur a renoncé entre-temps
   }, (e) => { if (n === SALON.n) netSalonRefused((e && e.reason) || 'offline'); });
 }
@@ -96,7 +96,7 @@ function netAutoJoin() {
   const code = DevsListened.invitedTo;
   if (code) { uiOpen('multi', ['main']); netStatus(_t('Connexion au salon {0}...', code)); netRender(); } // (le serveur met quelques secondes s'il dormait)
   // le nom tapé dans le jeu, lu à chaque entrée ; celui du site, que la bibliothèque connaît, passe avant
-  DevsListened.withFriends({ maxPlayers: NET_MAX, get name() { return NET.own && !netSiteNick() ? netClean($('netName').value) : undefined; } }, netFriends, (e) => {
+  DevsListened.withFriends({ maxPlayers: NET_MAX, runHidden: true, get name() { return NET.own && !netSiteNick() ? netClean($('netName').value) : undefined; } }, netFriends, (e) => {
     if (NET.role !== 'off') return;
     netdReset('client', DevsListened.invitedTo || ''); NETD.why = (e && e.reason) || 'offline';
     if (MATCH.state === 'menu') uiOpen('multi', ['main']);
