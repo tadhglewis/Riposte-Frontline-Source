@@ -1,9 +1,9 @@
 """Musiques courtes et son de touche du jeu, écrits pour ce dépôt et rendus ici, avec les instruments de VSCO 2 Community Edition (CC0 1.0) :
-fin de partie gagnée ou perdue (paquet fin), montée de niveau (assets/rankup.mp3), et l'échantillon de touche HIT_SAMPLE de src/05-audio.js.
+fin de partie gagnée ou perdue (paquet fin), montée de niveau (assets/rankup.mp3), et l'échantillon de touche HIT_SAMPLE de src/05-audio.js (enregistrements CC0 du paquet impacts).
 Chaque durée et chaque niveau sont ceux du son remplacé : le jeu n'a pas à changer ses réglages.
 
   git clone https://github.com/sgossner/VSCO-2-CE <dossier>      (révision 52ceb8232052f43e60090dbdccc6eff7d0252ac2)
-  python3 tools/sfx/musique.py <dossier>                         (numpy, scipy et ffmpeg)
+  python3 tools/sfx/musique.py <dossier>                         (numpy, scipy et ffmpeg ; sans dossier : le son de touche seul)
 """
 import base64, functools, json, pathlib, re, subprocess, sys, tempfile
 import numpy as np
@@ -159,26 +159,46 @@ def niveau():
 
 
 def touche():
-    """Son de touche, 47 ms à 48 kHz : corps grave saturé qui descend, frottement bref par-dessus, queue courte. Rendu en 8 bits signés."""
-    n = 2240
+    """Son de touche, 52 ms à 48 kHz, à partir d'enregistrements CC0 du paquet impacts : coup de poing (h_kill-1), balle dans un corps (i_flesh-2),
+    balle sur du métal (i_metal-1), et un souffle aigu calculé ; le tout saturé. Rendu en 8 bits signés."""
+    n = 2500
     s = np.arange(n) / SR
-    f = 290 + 700 * np.exp(-s * 110)
-    corps = np.tanh(3.2 * np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.9 * np.sin(2 * np.pi * np.cumsum(f * 0.5) / SR))
-    grain = signal.sosfilt(signal.butter(2, 1800, 'high', fs=SR, output='sos'), RNG.standard_normal(n))
-    env = np.interp(s, [0, 0.003, 0.009, 0.013, 0.0175, 0.023, 0.0248, 0.034, 0.04, n / SR], [0, 0.08, 0.32, 0.95, 1, 0.66, 0.13, 0.06, 0, 0])
-    x = np.tanh(2.4 * (corps + 0.75 * grain)) * env
+    rng = np.random.default_rng(5)
+
+    def filtre(x, genre, f):
+        return signal.sosfilt(signal.butter(2, f, genre, fs=SR, output='sos'), x)
+
+    def prise(nom):
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(ROOT / 'assets' / 'sfx' / 'impacts' / (nom + '.mp3')), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True)
+        x = np.frombuffer(r.stdout, np.float32).astype(np.float64)
+        return x[max(0, int(np.argmax(np.abs(x) > 0.25 * np.abs(x).max())) - 40):]
+
+    def cale(x):
+        x = np.pad(x[:n], (0, max(0, n - len(x))))
+        return x / np.abs(x).max()
+
+    poing = filtre(prise('h_kill-1'), 'high', 90)
+    poing = cale(np.interp(np.arange(0, len(poing) - 1, 1.7), np.arange(len(poing)), poing))
+    corps = cale(filtre(prise('i_flesh-2'), 'band', [250, 3000]))
+    metal = cale(filtre(prise('i_metal-1'), 'high', 2500))
+    souffle = filtre(rng.standard_normal(n), 'high', 4500) * np.interp(s, [0, 0.002, 0.012, 0.02, 0.03, 1], [0.2, 0.5, 1, 0.8, 0.15, 0])
+    x = (poing + 0.8 * corps + 0.9 * metal + 0.4 * souffle) * np.interp(s, [0, 0.002, 0.012, 0.024, 0.04, 0.052], [0.3, 0.6, 1, 0.7, 0.2, 0.03])
+    x = np.tanh(2.6 * x / np.abs(x).max())
+    x[-576:] *= np.linspace(1, 0, 576) ** 2
+    x[:8] *= np.linspace(0, 1, 8)
     return np.round(x / np.abs(x).max() * 127).astype(np.int8)
 
 
 if __name__ == '__main__':
-    VSCO = pathlib.Path(sys.argv[1]).resolve()
-    fin = ROOT / 'assets' / 'sfx' / 'fin'
-    meta = {'rate': SR, 's': {}}
-    for cle, piste, n, fondu, eclat, lufs, debit in (('m_defeat', defaite, 346248, 1.5, 2.2, -18, '80k'), ('m_victory', victoire, 192648, 0.7, 1.8, -13.4, '96k')):
-        y = sortie(piste(), n, fondu, eclat, lufs, fin / (cle + '.mp3'), debit)
-        meta['s'][cle] = [n, int(np.argmax(np.abs(y).max(1)))]
-    (fin / 'meta.json').write_text(json.dumps(meta, separators=(',', ':')))
-    sortie(niveau(), 194688, 0.6, 2.2, -15.9, ROOT / 'assets' / 'rankup.mp3', '160k')
+    if len(sys.argv) > 1:
+        VSCO = pathlib.Path(sys.argv[1]).resolve()
+        fin = ROOT / 'assets' / 'sfx' / 'fin'
+        meta = {'rate': SR, 's': {}}
+        for cle, piste, n, fondu, eclat, lufs, debit in (('m_defeat', defaite, 346248, 1.5, 2.2, -18, '80k'), ('m_victory', victoire, 192648, 0.7, 1.8, -13.4, '96k')):
+            y = sortie(piste(), n, fondu, eclat, lufs, fin / (cle + '.mp3'), debit)
+            meta['s'][cle] = [n, int(np.argmax(np.abs(y).max(1)))]
+        (fin / 'meta.json').write_text(json.dumps(meta, separators=(',', ':')))
+        sortie(niveau(), 194688, 0.6, 2.2, -15.9, ROOT / 'assets' / 'rankup.mp3', '160k')
     f = ROOT / 'src' / '05-audio.js'
     b64 = base64.b64encode(touche().tobytes()).decode()
     f.write_text(re.sub(r"(const HIT_SAMPLE = ')[^']*(')", lambda m: m[1] + b64 + m[2], f.read_text('utf-8')), 'utf-8')

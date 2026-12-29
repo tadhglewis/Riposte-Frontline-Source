@@ -22,7 +22,7 @@ function creditsHtml() {
   return `<h4>${_t('Le jeu')}</h4><p>${_t('D\u0027après {0}, de BenDBS. Cette copie n\u0027est pas le jeu officiel. Le code est sous licence MIT, Copyright (c) 2026 BenDBSS.', a('https://www.playriposte.com', 'Riposte: Frontline'))}</p>
 <p>${a('LICENSE.txt', _t('Texte de la licence'))}<br>${a('NOTICE.txt', _t('Ce que la licence MIT ne couvre pas'))}</p>
 <h4>${_t('Musique')}</h4>${li([
-    `Open Warfare, Ruskerdax, ${a('https://opengameart.org/content/open-warfare', 'OpenGameArt')}, ${cc0}`,
+    `Battle for Mars, sperrylion, ${a('https://opengameart.org/content/battle-for-mars', 'OpenGameArt')}, ${cc0}`,
     `${_t('Victoire, défaite et montée de niveau : instruments de VSCO 2 Community Edition')}, Versilian Studios, ${a('https://github.com/sgossner/VSCO-2-CE', 'GitHub')}, ${cc0}`])}
 <h4>${_t('Sons')}</h4><p>${_t('Ces sons ont été coupés et filtrés pour le jeu.')}</p>${li([
     `Woodpeckers Pecking 4, Benboncan, ${a('https://freesound.org/people/Benboncan/sounds/66955/', 'Freesound')}, ${by4}`,
