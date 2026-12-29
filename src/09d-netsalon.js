@@ -95,8 +95,8 @@ function netAutoJoin() {
   if (!netCan()) return;
   const code = DevsListened.invitedTo;
   if (code) { uiOpen('multi', ['main']); netStatus(_t('Connexion au salon {0}...', code)); netRender(); } // (le serveur met quelques secondes s'il dormait)
-  // le nom tapé dans le jeu, lu à chaque entrée ; sans lui, la bibliothèque prend celui du site
-  DevsListened.withFriends({ maxPlayers: NET_MAX, get name() { return NET.own ? netClean($('netName').value) : undefined; } }, netFriends, (e) => {
+  // le nom tapé dans le jeu, lu à chaque entrée ; celui du site, que la bibliothèque connaît, passe avant
+  DevsListened.withFriends({ maxPlayers: NET_MAX, get name() { return NET.own && !netSiteNick() ? netClean($('netName').value) : undefined; } }, netFriends, (e) => {
     if (NET.role !== 'off') return;
     netdReset('client', DevsListened.invitedTo || ''); NETD.why = (e && e.reason) || 'offline';
     if (MATCH.state === 'menu') uiOpen('multi', ['main']);

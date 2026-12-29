@@ -89,7 +89,7 @@ function acctAvatarFallback(box, u, level) {
   if (im) im.addEventListener('error', () => { box.innerHTML = acctAvatar({ ...u, avatar: null }, level); }, { once: true });
 }
 /* Le joueur quand il n'y a pas de comptes ; null : il n'a pas de nom */
-function acctLocalUser() { const n = (NET.own && NET.nick) || netSiteNick(); return n ? { username: n, displayName: n } : null; }
+function acctLocalUser() { const n = netSiteNick() || (NET.own && NET.nick); return n ? { username: n, displayName: n } : null; }
 /* Écran Profil sans comptes : le niveau des parties jouées dans ce navigateur (06r-arsenal.js) */
 function acctLocalHtml() {
   const me = acctLocalUser(), xp = Math.floor(ARS.px), l = levelOfXp(xp), a = pxpForLevel(l), need = l < 100 ? pxpForLevel(l + 1) - a : 0, into = xp - a;
