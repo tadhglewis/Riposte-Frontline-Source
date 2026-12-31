@@ -392,7 +392,7 @@ En attente de l'hôte ⇒ Waiting for the host
 La partie est en cours. Rejoignez-la quand vous voulez. ⇒ A match is on. Join it whenever you like.
 Les ombres changeront au prochain lancement du jeu. ⇒ Shadows will change the next time the game starts.
 Votre progression ⇒ Your progress
-Votre niveau, vos armes et vos classes sont enregistrés dans ce navigateur. Ils ne vous suivent pas sur un autre appareil. ⇒ Your level, weapons and classes are saved in this browser. They do not follow you to another device.
+Votre niveau monte à chaque partie, en solo comme en ligne. Il débloque des emplacements de classes personnalisées. ⇒ You level up by playing matches, solo or online. Levels unlock custom class slots.
 Vous avez ouvert ce salon dans un autre onglet. ⇒ You opened this lobby in another tab.
 Le salon est fermé. ⇒ The lobby is closed.
 

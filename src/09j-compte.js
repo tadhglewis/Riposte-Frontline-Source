@@ -97,7 +97,7 @@ function acctLocalHtml() {
     <div class="ac-id"><h3>${esc(me ? me.displayName : _t('Profil'))}</h3><p>${_t('Niveau {0}', l)}</p>
       <div class="ac-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${into}"><i style="transform:scaleX(${need ? into / need : 1})"></i></div>
       <div class="ac-xp">${_t('{0} · {1} XP en tout', need ? _t('{0} / {1} XP avant le niveau {2}', into, need, l + 1) : _t('Niveau maximal'), xp)}</div></div></div>
-    <p class="hint">${_t('Votre niveau, vos armes et vos classes sont enregistrés dans ce navigateur. Ils ne vous suivent pas sur un autre appareil.')}</p>`;
+    <p class="hint">${_t('Votre niveau monte à chaque partie, en solo comme en ligne. Il débloque des emplacements de classes personnalisées.')}</p>`;
 }
 function acctChip() {
   const chip = $('acctChip'); if (!chip) return;
