@@ -13,7 +13,8 @@ The whole game: renderer (three.js), maps, scenery, weapons, soldiers and outfit
 gamepad and touch controls, multiplayer. All geometry is built by code, with no imported 3D model.
 
 The server side of the official site is not included: accounts, saved progress, leaderboard, friends, community and moderation. The
-account screens say that accounts are not available.
+profile shows the player's own level, which the game keeps in the browser with the weapon levels and classes
+(`cod_arsenal` in localStorage, see `src/06r-arsenal.js`).
 
 Online play goes through [Devs Listened](https://github.com/tadhglewis/devslistened/blob/main/docs/multiplayer.md), so players never
 see each other's IP address: `src/09d-netsalon.js` connects the game to it. To try it with several players on one computer, build with
