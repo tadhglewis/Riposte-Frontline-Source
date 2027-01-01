@@ -121,7 +121,7 @@ function mountClassPicker(root, mode) {
   PICKERS.push(P); renderPicker(P); return P;
 }
 function pickClass(i) {
-  if (classAvail(i)) { Settings.loadout = i; saveSettings(); CPV.view = -1; } else CPV.view = i; // emplacement verrouillé ou libre : aperçu seul
+  if (classAvail(i)) { Settings.loadout = i; saveSettings(); arsLoadoutEdit(); CPV.view = -1; } else CPV.view = i; // emplacement verrouillé ou libre : aperçu seul
   CPV.confirm = -1;
   PICKERS.forEach(renderPicker);
   if (UI.screen === 'main') menuMainRefresh();
