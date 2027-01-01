@@ -256,8 +256,8 @@ print("identifiant de version :",build_id)
 inline=re.findall(r"<script>(.*?)</script>",html,re.S)
 if len(inline)<1: raise SystemExit("CSP : script en ligne attendu (code du jeu)")
 sha=" ".join("'sha256-"+base64.b64encode(hashlib.sha256(x.encode("utf-8")).digest()).decode("ascii")+"'" for x in inline)
-# salons : la bibliothèque vient du site, et parle au serveur des salons (Fly.io) ; en local, tout est à une adresse http de cet ordinateur
-net="https://*.tadhglewis.com wss://*.tadhglewis.com https://*.fly.dev wss://*.fly.dev" if sdk.startswith("https:") else "http: ws:"
+# salons : la bibliothèque vient du site, et parle au serveur des salons (Cloudflare, ou Fly.io avant) ; en local, tout est à une adresse http de cet ordinateur
+net="https://*.tadhglewis.com wss://*.tadhglewis.com https://*.tadhglewis.workers.dev wss://*.tadhglewis.workers.dev https://*.fly.dev wss://*.fly.dev" if sdk.startswith("https:") else "http: ws:"
 lib=" "+sdk if sdk.startswith("https:") else ""
 csp=("default-src 'self'; script-src 'self' "+sha+lib+"; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
      "font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' "+net+"; "
