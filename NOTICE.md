@@ -23,7 +23,8 @@ conditions vous le permettent.
 5. **Sons et voix** (`assets/sfx/`) : chaque source garde sa licence, donnée dans `assets/sfx/credits.json`. La plupart
    sont en CC0 ; celles en CC BY demandent de citer leur auteur comme le fait ce fichier.
 6. **Textures et ciels** (`assets/tex/`, `assets/sky/`, `assets/vendor/hdri/`) : Poly Haven et ambientCG, licence CC0.
-7. **Bibliothèques** : three.js (licence MIT, notice en tête de `assets/vendor/three-r147.js`) ; les paquets npm dont dépendent le site
+7. **Polices** (`assets/fonts/`) : Barlow Condensed et Saira Stencil One, SIL Open Font License 1.1 (https://openfontlicense.org).
+8. **Bibliothèques** : three.js (licence MIT, notice en tête de `assets/vendor/three-r147.js`) ; les paquets npm dont dépendent le site
    et les outils gardent leur licence.
 
 ---
@@ -51,5 +52,6 @@ does not replace. To build your own game from this code, replace them or check t
 5. **Sounds and voices** (`assets/sfx/`): each source keeps its license, listed in `assets/sfx/credits.json`. Most are
    CC0; the CC BY ones require crediting their author, as that file does.
 6. **Textures and skies** (`assets/tex/`, `assets/sky/`, `assets/vendor/hdri/`): Poly Haven and ambientCG, CC0.
-7. **Libraries**: three.js (MIT License, notice at the top of `assets/vendor/three-r147.js`); the npm packages used by the site and
+7. **Fonts** (`assets/fonts/`): Barlow Condensed and Saira Stencil One, SIL Open Font License 1.1 (https://openfontlicense.org).
+8. **Libraries**: three.js (MIT License, notice at the top of `assets/vendor/three-r147.js`); the npm packages used by the site and
    the tools keep their own licenses.

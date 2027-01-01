@@ -204,6 +204,11 @@ for f in DECK:
     if not os.path.exists("assets/deck/"+f): raise SystemExit("assets/deck/"+f+" manquant (python3 tools/dev/deck_art.py pour les images)")
     shutil.copyfile("assets/deck/"+f,"dist/deck/"+f)
 shutil.copyfile("assets/icon/favicon.ico","dist/favicon.ico")  # /favicon.ico : chemin par défaut que les moteurs de recherche essaient
+# Polices (assets/fonts/<famille>-<graisse>.woff2, latin, celles de Google Fonts) : dans la page, pour que le jeu garde les siennes sans connexion
+fonts="".join("@font-face{font-family:%s;font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2')}"%(json.dumps(family),weight,
+    base64.b64encode(open(f"assets/fonts/{family.lower().replace(' ','-')}-{weight}.woff2","rb").read()).decode("ascii"))
+    for family,weight in [("Barlow Condensed",w) for w in (400,500,600,700)]+[("Saira Stencil One",400)])
+html=html.replace("__FONTS__",fonts)
 html=html.replace("__ICON_FAVICON96__",icons["favicon-96"]).replace("__ICON_FAVICON__",data_uri("assets/icon/favicon-64.png")).replace("__ICON_APPLE__",icons["apple-touch-icon"])
 print("icônes :",", ".join(icons))
 # Journal des mises à jour : du plus récent au plus ancien ; chaque publication en production y ajoute une entrée (voir README)
@@ -254,8 +259,8 @@ sha=" ".join("'sha256-"+base64.b64encode(hashlib.sha256(x.encode("utf-8")).diges
 # salons : la bibliothèque vient du site, et parle au serveur des salons (Fly.io) ; en local, tout est à une adresse http de cet ordinateur
 net="https://*.tadhglewis.com wss://*.tadhglewis.com https://*.fly.dev wss://*.fly.dev" if sdk.startswith("https:") else "http: ws:"
 lib=" "+sdk if sdk.startswith("https:") else ""
-csp=("default-src 'self'; script-src 'self' "+sha+lib+"; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-     "font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' "+net+"; "
+csp=("default-src 'self'; script-src 'self' "+sha+lib+"; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
+     "font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' "+net+"; "
      "manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'")
 if html.count('<meta charset="utf-8">')!=1: raise SystemExit("shell.html : <meta charset=\"utf-8\"> attendu une fois")
 html=html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="'+csp+'">')
