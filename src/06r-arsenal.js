@@ -280,12 +280,13 @@ function classClearWeapon(i, which) {
 
 /* ---------- Stockage ---------- */
 function arsSaveSoon() { if (ARS.saveT) return; ARS.saveT = setTimeout(arsSave, 700); }
-/* Une classe personnalisée ou la configuration d'une arme vient de changer : notée, elle passera devant celle des autres appareils */
+/* Une classe personnalisée, la configuration d'une arme, la tenue ou la classe choisie vient de changer : notée, elle passera devant celle des autres appareils */
 function arsLoadoutEdit() { ARS.lt = Math.max(Date.now(), ARS.lt + 1); arsSaveSoon(); }
 /* Instantané enregistrable : stockage local et copie du compte (api/_lib/handlers.js, arsenal) */
 function arsSnapshot() {
   const custom = CLASSES.slice(PRESETS).map((c) => (c.made ? { n: c.name, p: c.primary, pa: c.pa, pc: c.pc, s: c.secondary, sa: c.sa, sc: c.sc, k: c.ks, g: c.nade } : null));
-  return { v: ARS.ver, wxp: ARS.wxp, k: ARS.k, h: ARS.h, px: Math.floor(ARS.px), cfg: ARS.cfg, lt: ARS.lt, custom, ch: ARS.ch, cm: ARS.chMaps };
+  return { v: ARS.ver, wxp: ARS.wxp, k: ARS.k, h: ARS.h, px: Math.floor(ARS.px), cfg: ARS.cfg, lt: ARS.lt, custom, ch: ARS.ch, cm: ARS.chMaps,
+    sk: Settings.skin, lo: Settings.loadout }; // tenue portée et classe choisie : elles suivent le joueur, contrairement aux autres réglages (dc_settings)
 }
 function arsSave() {
   ARS.saveT = 0;
@@ -344,6 +345,9 @@ function arsApply(s, merge) {
      classe supprimée revenait de l'autre appareil. Sans date des deux côtés (copies d'avant), les emplacements vides se remplissent seulement */
   const lt = Number.isFinite(+s.lt) && +s.lt > 0 ? Math.floor(+s.lt) : 0, take = !merge || lt > ARS.lt, fill = merge && !lt && !ARS.lt;
   if (take) ARS.lt = lt;
+  // tenue et classe choisies (absentes des copies d'avant : celles des réglages de l'appareil restent)
+  if (take && typeof s.sk === 'string') Settings.skin = skinId(s.sk);
+  if (take && Number.isInteger(s.lo) && CLASSES[s.lo]) Settings.loadout = s.lo;
   if (s.cfg && typeof s.cfg === 'object') for (const k in s.cfg) { const m = s.cfg[k]; if (WEAPONS[k] && m && typeof m === 'object' && (take || (fill && !ARS.cfg[k]))) ARS.cfg[k] = { a: Array.isArray(m.a) ? m.a.map(String).slice(0, 8) : [], c: m.c ? String(m.c) : null }; }
   if (s.v >= 2 && Array.isArray(s.custom) && (take || fill)) for (let n = 0; n < CUSTOM_MAX; n++) {
     const c = CLASSES[PRESETS + n], x = s.custom[n];
