@@ -13,7 +13,7 @@
    Modèle « le tireur décide » : celui qui tire calcule ses touches
    et les adresse à la victime, qui applique les dégâts et annonce sa mort.
    ========================================================================== */
-const NET_PROTO = 11, NET_LOAD_WAIT = 45, NET_MAX = 12, NET_TEAM = 6, NET_FFA = 8, NET_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const NET_PROTO = 11, NET_LOAD_WAIT = 45, NET_GO_WAIT = 2500, NET_MAX = 12, NET_TEAM = 6, NET_FFA = 8, NET_ABC = 'BCDFGHJKLMNPQRSTVWXZ34679';
 const NET_WSPECIAL = { nade: _t('Grenade'), tknife: _t('Couteau de lancer'), air: _t('Frappe aérienne'), knife: _t('Couteau'), heli: _t('Hélicoptère'), drone: _t('Drone kamikaze'), mecha: _t('Mecha'), fall: _t('Chute'), zone: _t('Désert') }; // fall : chute dans le vide (voidDeath) ; zone : resté hors de la zone ronde (zoneDeath, 02-relief.js)
 const NET = {
   role: 'off', up: false, me: '', code: '', joined: false, t0: 0, hostSeen: 0, hbT: 0, lastSend: 0, // up : relié au salon (faux pendant une coupure)
@@ -65,9 +65,10 @@ function netFail(msg) { netdLog('échec : ' + msg); netReset(msg); netdShow(true
 
 /* Pseudo reçu ou affiché : caractères de contrôle et chevrons ôtés, 16 caractères ; un nom refusé par le filtre (api/_lib/filtre.js) devient « Soldat » */
 function netClean(n) { const s = String(n == null ? '' : n).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 16); return s && !filtreNom(s) ? s : _t('Soldat'); }
-function netNewCode() { const a = new Uint32Array(5); crypto.getRandomValues(a); let s = ''; for (const v of a) s += NET_ABC[v % NET_ABC.length]; return s; }
+function netNewCode() { const a = new Uint32Array(6); crypto.getRandomValues(a); let s = ''; for (const v of a) s += NET_ABC[v % NET_ABC.length]; return s; }
 function netLink() { return SALON.r ? SALON.r.link : ''; }
-function netCodeNow() { return NET.code; }
+/* Le code du groupe peut changer pendant que le salon est ouvert (un nouveau lien) : lu à chaque fois */
+function netCodeNow() { return SALON.r ? SALON.r.code : NET.code; }
 function netJoinCode(raw) { if (!netInLobby()) netJoinLobby(raw); }
 function netStatus(t) { NET.status = t; const el = $('netStatus'); if (el) el.textContent = t; }
 /* Présentation à l'hôte (« hi ») ; mig : de nouveau (retour après une coupure, ou nouvel hôte) ; in : je suis dans la partie en cours (ou j'y
@@ -130,22 +131,23 @@ function netPubCfg() {
 }
 /* Les réglages d'un salon entre amis : ceux du menu Solo (mémoire commune) */
 function netMyCfg() { return netCfg({ bots: NET.cfg.bots, diff: Settings.difficulty, map: Settings.map, mode: Settings.mode, limit: Settings[(MODES[Settings.mode] || MODES.tdm).key], time: Settings.minutes }); }
-/* Création d'un salon, privé : on y entre par invitation, lien ou code. o.quick : « Jouer en ligne » (public, dans la liste, avec des
+/* Création d'un salon, privé : on y entre par invitation, lien ou code. Le site donne celui du groupe d'amis : si l'un d'eux y est déjà, on
+   le rejoint (netSalonIn). o.quick : « Jouer en ligne » (public, dans la liste, avec des
    bots, lancé dès qu'il est ouvert : d'autres joueurs le rejoignent en cours de partie) */
 function netHost(o) {
   if (NET.role !== 'off' || !netCan() || !acctGate()) return;
   o = o || {}; NET.hostOpts = o; NET.quick = !!o.quick;
   netNick();
-  const code = netNewCode();
+  const code = o.quick ? o.code || netNewCode() : '';
   Object.assign(NET, { role: 'host', code, joined: false, phase: 'lobby', t0: performance.now(), cfg: o.quick ? netPubCfg() : netMyCfg() });
-  netdReset('host', code); netdLog('salon ' + code + ' : ouverture');
+  netdReset('host', code); netdLog('salon ' + (code || 'entre amis') + ' : ouverture');
   netStatus(_t('Création du salon...'));
-  netSalonJoin({ code, create: 'only' });
+  netSalonJoin(o.quick ? { code, create: 'only' } : {});
   netRender();
 }
 function netJoinLobby(raw) {
-  const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
-  if (code.length !== 5) { netStatus(_t('Le code d\u0027un salon compte 5 caractères.')); return; }
+  const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length < 4) { netStatus(_t('Le code d\u0027un salon compte 6 caractères.')); return; }
   if (NET.role !== 'off' || !netCan() || !acctGate(code)) return;
   netNick();
   Object.assign(NET, { role: 'client', code, joined: false, phase: 'lobby', t0: performance.now() });
@@ -188,7 +190,7 @@ function netHostGoes() { return MATCH.online && NET.role === 'host' && !!NET.cfg
 /* Retour, dans un salon (uiBack) : « Quitter le salon ? » au milieu de l'écran (#netLeave) ; rester (en jaune, où arrive le focus : un appui
    réflexe ne fait pas quitter) ou quitter ; Échap, B ou un clic sur le fond font rester. L'hôte qui part laisse le salon à un autre joueur. */
 function netLeaveAsk() {
-  $('nlMsg').textContent = NET.role === 'host' && NET.players.size > 1 ? _t('Vous êtes l\u0027hôte. Un autre joueur prendra votre place.') : NET.role === 'host' ? _t('Vous êtes seul dans ce salon. Il se fermera.') : _t('Vous pourrez revenir avec le code {0}.', NET.code);
+  $('nlMsg').textContent = NET.role === 'host' && NET.players.size > 1 ? _t('Vous êtes l\u0027hôte. Un autre joueur prendra votre place.') : NET.role === 'host' ? _t('Vous êtes seul dans ce salon. Il se fermera.') : _t('Vous pourrez revenir avec le code {0}.', netCodeNow());
   const el = $('netLeave'); el._from = document.activeElement; el.classList.remove('hidden'); sfxUi('click');
   if (lmWantFocus()) $('nlStay').focus({ preventScroll: true });
 }
@@ -249,8 +251,11 @@ async function netQuick() {
   const n = Math.max(1, NET.players.size), to = list.filter((x) => x.x - x.j >= n && x.c !== from).sort((a, b) => b.j - a.j).slice(0, 4);
   if (!from) { netQuickNext(to); return; }
   if (!to.length) {
-    NET.cfg = netPubCfg(); for (const p of NET.players.values()) p.t = 0;
-    netLaunch(); return;
+    // aucune place pour tous : j'en ouvre une, et les autres m'y suivent une fois qu'elle est là. Le salon du groupe reste privé.
+    const code = netNewCode();
+    netBroadcast({ t: 'go', c: code, w: 1 }); netReset();
+    if (UI.screen !== 'multi') uiOpen('multi', ['main']);
+    NET.grp = from; netHost({ quick: 1, code }); return;
   }
   netBroadcast({ t: 'go', c: to[0].c });
   netQuickGo(to.shift().c, from, to);
@@ -552,7 +557,10 @@ function netClientMsg(m) {
     }
     case 'who': netMigDone(); netSend(netHi()); netLoadReport(true); break; // un nouvel hôte, ou un hôte dont la page a été rechargée
     case 'ping': if (m.ph) NET.phase = netPhase(m.ph); netAutoShow(m.au); break;
-    case 'go': if (!NET.on && /^[A-Z0-9]{5}$/.test(m.c)) netQuickGo(m.c, NET.code, []); break;
+    case 'go':
+      if (NET.on || !/^[A-Z0-9-]{4,9}$/.test(m.c)) break;
+      if (m.w) setTimeout(() => { if (NET.role === 'off' || !NET.on) netQuickGo(m.c, netCodeNow(), []); }, NET_GO_WAIT); else netQuickGo(m.c, netCodeNow(), []);
+      break;
     case 'chat': chatIn(m); break;
     case 'start': netStartOnline(m); break;
     case 'ps':
@@ -1146,7 +1154,7 @@ const NET_PAGES = {
   },
   join: () => {
     const rows = [
-      { k: 'note', text: _t('Entrez le code de 5 caractères donné par l\u0027hôte, ou ouvrez son lien d\u0027invitation.') },
+      { k: 'note', text: _t('Entrez le code de 6 caractères donné par l\u0027hôte, ou ouvrez son lien d\u0027invitation.') },
       { k: 'text', key: 'code', label: _t('Code du salon'), input: $('netCodeIn'), bare: true }, // le champ seul : son texte d'attente dit déjà « Code »
       { k: 'btn', key: 'go', label: _t('Rejoindre'), primary: true, run: () => netJoinCode($('netCodeIn').value), disabled: !netCan() },
     ];
@@ -1163,7 +1171,7 @@ const NET_PAGES = {
       { k: 'link', key: 'invite', label: _t('Inviter des amis'), open: () => { if (!netInvite()) lmOpen(LM.scr.multi, 'invite'); } }); // la fenêtre d'invitation de Devs Listened ; hors du site, le code en grand, à copier ou partager
     if (!chatOff()) rows.push(
       { k: 'link', key: 'chat', label: _t('Discussion'), value: CHAT.unread ? String(CHAT.unread) : '', page: 'chat' }); // (pas de rangée pour quitter le salon : c'est Retour, netLeaveAsk)
-    return { title: _t('Salon {0}', NET.code), sub: MD.name, rows, stage: netStage, preview: mapPreview(m, netMatchCfg()) };
+    return { title: _t('Salon {0}', netCodeNow()), sub: MD.name, rows, stage: netStage, preview: mapPreview(m, netMatchCfg()) };
   },
   map: () => ({
     head: _t('Carte'), grid: true,

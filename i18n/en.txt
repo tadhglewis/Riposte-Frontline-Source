@@ -356,7 +356,7 @@ Rapport copié ⇒ Report copied
 Copie impossible ⇒ Copy failed
 Soldat ⇒ Soldier
 Création du salon... ⇒ Creating the lobby...
-Le code d'un salon compte 5 caractères. ⇒ A lobby code is 5 characters long.
+Le code d'un salon compte 6 caractères. ⇒ A lobby code is 6 characters long.
 Connexion au salon {0}... ⇒ Connecting to lobby {0}...
 Salon introuvable. Vérifiez le code, ou l'hôte a fermé le salon. ⇒ Lobby not found. Check the code, or the host closed the lobby.
 Ce salon est complet. ⇒ This lobby is full.
@@ -778,7 +778,7 @@ Se connecter ou créer un compte ⇒ Sign in or create an account
 Votre pseudo ⇒ Your nickname
 Pseudo ⇒ Nickname
 Créer un salon ⇒ Create a lobby
-Entrez le code de 5 caractères donné par l'hôte, ou ouvrez son lien d'invitation. ⇒ Enter the 5-character code given by the host, or open their invitation link.
+Entrez le code de 6 caractères donné par l'hôte, ou ouvrez son lien d'invitation. ⇒ Enter the 6-character code given by the host, or open their invitation link.
 Code du salon ⇒ Lobby code
 Rejoindre ⇒ Join
 Salon ⇒ Lobby

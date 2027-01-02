@@ -69,7 +69,7 @@ function menuMainRefresh() {
   acctChip(); // le nom donné par Devs Listened a pu arriver, et le niveau monter
   deckCard(); // Steam Deck (09ra-deck.js)
   // Jouer : où l'on en est (salon ouvert), sinon les façons de jouer
-  $('mmPlay').textContent = NET.role !== 'off' ? _t('Salon {0}', NET.code) : _t('Seul, entre amis ou en ligne');
+  $('mmPlay').textContent = NET.role !== 'off' ? _t('Salon {0}', netCodeNow()) : _t('Seul, entre amis ou en ligne');
   newsBadge();
 }
 /* Appelé par netRender : le sous-titre du menu principal suit l'état du salon */
@@ -508,7 +508,7 @@ const SOLO_PAGES = {
       { k: 'link', key: 'setup', label: _t('Paramètres de partie'), page: 'setup' },
       { k: 'link', key: 'class', label: _t('Modifier la classe'), open: () => uiGo('classes') },
     ];
-    if (netInLobby()) rows.push({ k: 'note', text: _t('Vous êtes dans le salon {0}. Lancer une partie ici le quitte.', NET.code) });
+    if (netInLobby()) rows.push({ k: 'note', text: _t('Vous êtes dans le salon {0}. Lancer une partie ici le quitte.', netCodeNow()) });
     return { title: _t('Solo'), sub: MD.sub, rows, stage: soloStage, preview: mapPreview(m, soloCfg()) };
   },
   map: () => ({ head: _t('Carte'), grid: true, rows: mapCards(Settings.map, (id) => { Settings.map = id; saveSettings(); sfxUi('click'); lmPop(LM.scr.solo); }) }),

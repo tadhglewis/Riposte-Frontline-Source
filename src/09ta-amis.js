@@ -39,7 +39,7 @@ async function amisPing() {
   try {
     const r = await acctApi('presence', { s: amisState() });
     if (!r.ok || !r.data) return;
-    if (Array.isArray(r.data.invites)) AMIS.inv = r.data.invites.filter((i) => !AMIS.gone.has(i.id) && i.from && /^[A-Z0-9]{5}$/.test(i.code));
+    if (Array.isArray(r.data.invites)) AMIS.inv = r.data.invites.filter((i) => !AMIS.gone.has(i.id) && i.from && /^[A-Z0-9-]{4,9}$/.test(i.code));
     if (typeof r.data.unread === 'number' && r.data.unread !== SOC.notifs.unread) { SOC.notifs.unread = r.data.unread; socBadge(); }
     amisInviteCard();
   } finally { AMIS.busy = false; }
